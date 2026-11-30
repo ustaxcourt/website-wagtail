@@ -512,5 +512,6 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 }
 
 .dawson-efile-guide .detailed-timeline-accordion-content > img:last-child {
-    margin-bottom: 0;
+    /* Matches the space below a phase that ends in text. */
+    margin-bottom: 16px;
 }
