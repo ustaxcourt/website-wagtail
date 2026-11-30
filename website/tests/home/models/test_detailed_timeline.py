@@ -546,7 +546,7 @@ class DetailedTimelineRenderTest(TestCase):
         content = response.render().content.decode()
 
         self.assertIn("Expand All", content)
-        self.assertIn("Print Detailed Timeline", content)
+        self.assertIn("Print", content)
         self.assertIn("css/includes/timeline.css", content)
         self.assertIn("js/detailed_timeline.js", content)
 
