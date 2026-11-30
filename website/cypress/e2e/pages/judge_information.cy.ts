@@ -436,7 +436,10 @@ describe("Judge Information — Figma design spec (tablet)", () => {
     });
 
     it("bottom tiles: left-aligned (justify-content flex-start) at tablet", () => {
-        cy.get(".quick-access-tile").first().should("have.css", "justify-content", "flex-start");
+        // Chrome 158+ serializes flex-start as flow-start
+        cy.get(".quick-access-tile").first().should(($tile) => {
+            expect(getComputedStyle($tile[0]).justifyContent).to.match(/^(flex|flow)-start$/);
+        });
     });
 
     it("bottom tile icon container: 50px at tablet (Figma Frame 297 single-row layout)", () => {
@@ -504,7 +507,10 @@ describe("Judge Information — Figma design spec (mobile)", () => {
     });
 
     it("bottom tiles: left-aligned (justify-content flex-start) at mobile", () => {
-        cy.get(".quick-access-tile").first().should("have.css", "justify-content", "flex-start");
+        // Chrome 158+ serializes flex-start as flow-start
+        cy.get(".quick-access-tile").first().should(($tile) => {
+            expect(getComputedStyle($tile[0]).justifyContent).to.match(/^(flex|flow)-start$/);
+        });
     });
 
     it("bottom tiles: 20px font, 22px line-height at mobile", () => {
