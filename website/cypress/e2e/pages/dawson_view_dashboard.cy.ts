@@ -115,6 +115,13 @@ describe("DAWSON How to view the DAWSON dashboard guide", () => {
         cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", PHASES.length);
     });
 
+    it("leaves space below screenshots", () => {
+        cy.get(".detailed-timeline-accordion-content img").each(($img) => {
+            const isLast = $img[0].nextElementSibling === null;
+            expect($img.css("margin-bottom")).to.equal(isLast ? "0px" : "24px");
+        });
+    });
+
     it("prints the guide with every phase expanded, even when collapsed, and the button labelled Print", () => {
         cy.get(".detailed-timeline-expand-button").should("have.attr", "aria-expanded", "false");
         cy.window().then((window) => cy.stub(window, "print").as("nativePrint"));
