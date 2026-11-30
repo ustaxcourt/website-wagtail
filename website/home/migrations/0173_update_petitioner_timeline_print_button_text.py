@@ -49,22 +49,22 @@ def migrate_print_button_text_for_petitioners_timeline_page(apps, schema_editor)
             page.save(update_fields=["body"])
             pages += 1
 
-    for revision in Revision.objects.filter(
-        object_id=str(page.page_ptr_id),
-        base_content_type__app_label="wagtailcore",
-        base_content_type__model="page",
-    ).iterator():
-        content = revision.content
-        if not isinstance(content, dict) or "detailed_timeline" not in str(
-            content.get("body", "")
-        ):
-            continue
-        data = _convert_stream_json(content["body"])
-        if data is not None:
-            content["body"] = json.dumps(data)
-            revision.content = content
-            revision.save(update_fields=["content"])
-            revisions += 1
+        for revision in Revision.objects.filter(
+            object_id=str(page.page_ptr_id),
+            base_content_type__app_label="wagtailcore",
+            base_content_type__model="page",
+        ).iterator():
+            content = revision.content
+            if not isinstance(content, dict) or "detailed_timeline" not in str(
+                content.get("body", "")
+            ):
+                continue
+            data = _convert_stream_json(content["body"])
+            if data is not None:
+                content["body"] = json.dumps(data)
+                revision.content = content
+                revision.save(update_fields=["content"])
+                revisions += 1
 
     logger.info(
         "0173: modified %s page(s) and %s revision(s) to update detailed timeline's print button text.",
