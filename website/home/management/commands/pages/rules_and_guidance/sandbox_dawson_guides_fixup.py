@@ -32,6 +32,7 @@ NEW_PAY_GOV_URL = (
 
 class SandboxDawsonGuidesFixup(PageInitializer):
     SCRIPT_NAME = "SANDBOX: Collapse DAWSON guide phases and update pay.gov link"
+    ICON_SCRIPT_NAME = "SANDBOX: Use PDF icon for the filing fee waiver tile"
 
     def create(self):
         for slug in SLUGS:
@@ -56,12 +57,33 @@ class SandboxDawsonGuidesFixup(PageInitializer):
             page.save_revision().publish()
             logger.info(f"- Updated {slug}.")
 
+    def update_waiver_tile_icon(self):
+        page = PetitionerExperiencePage.objects.filter(
+            slug="dawson-how-to-pay-filing-fee"
+        ).first()
+        if page is None:
+            return
+        pdf_icon = self.load_document_from_documents_dir(
+            subdirectory=None, filename="PDF_icon.svg", title="PDF_icon.svg"
+        )
+        cards = page.resource_cards.get_prep_value()
+        for card in cards:
+            for tile in card["value"]["tiles"]:
+                if tile["value"]["title"] == "Application for Waiver of Filing Fee":
+                    tile["value"]["icon"]["svg_file"] = pdf_icon.pk
+        page.resource_cards = cards
+        page.save_revision().publish()
+
     def run(self):
-        if ExecuteScript.command_exists(self.SCRIPT_NAME):
+        self._run_once(self.SCRIPT_NAME, self.create)
+        self._run_once(self.ICON_SCRIPT_NAME, self.update_waiver_tile_icon)
+
+    def _run_once(self, name, action):
+        if ExecuteScript.command_exists(name):
             return 0
-        script_entry = ExecuteScript.create_script(self.SCRIPT_NAME)
+        script_entry = ExecuteScript.create_script(name)
         try:
-            self.create()
+            action()
             script_entry.execution_status = "SUCCESS"
             script_entry.execution_log = "Sandbox DAWSON guides updated."
             script_entry.save()
