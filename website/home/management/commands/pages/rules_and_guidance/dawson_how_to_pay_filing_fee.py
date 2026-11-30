@@ -31,6 +31,7 @@ class DawsonHowToPayFilingFee(PageInitializer):
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
     OPEN_IN_NEW_ICON_FILENAME = "open_in_new.svg"
+    PDF_ICON_FILENAME = "PDF_icon.svg"
     WAIVER_FILENAME = "Application_for_Waiver_of_Filing_Fee.pdf"
     DOCUMENT_FILENAMES = {"waiver": WAIVER_FILENAME}
 
@@ -220,17 +221,24 @@ class DawsonHowToPayFilingFee(PageInitializer):
         }
 
     def build_resource_cards(self):
-        icon = self.load_document_from_documents_dir(
+        open_in_new_icon = self.load_document_from_documents_dir(
             subdirectory=None,
             filename=self.OPEN_IN_NEW_ICON_FILENAME,
             title=self.OPEN_IN_NEW_ICON_FILENAME,
+        )
+        # The waiver form is a PDF on this site rather than an external page.
+        pdf_icon = self.load_document_from_documents_dir(
+            subdirectory=None,
+            filename=self.PDF_ICON_FILENAME,
+            title=self.PDF_ICON_FILENAME,
         )
         tiles = [
             (
                 "United States Tax Court Fees - Petitions",
                 PAY_GOV_PETITION_FEES_FORM_URL,
+                open_in_new_icon,
             ),
-            ("Application for Waiver of Filing Fee", self._waiver_url()),
+            ("Application for Waiver of Filing Fee", self._waiver_url(), pdf_icon),
         ]
         return [
             {
@@ -256,7 +264,7 @@ class DawsonHowToPayFilingFee(PageInitializer):
                             },
                             "id": str(uuid.uuid4()),
                         }
-                        for title, url in tiles
+                        for title, url, icon in tiles
                     ],
                 },
                 "id": str(uuid.uuid4()),

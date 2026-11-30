@@ -176,7 +176,9 @@ def test_run_adds_the_two_resource_cards(user_guides_page):
         "United States Tax Court Fees - Petitions",
         "Application for Waiver of Filing Fee",
     ]
-    assert all(tile["icon"]["svg_file"].title == "open_in_new.svg" for tile in tiles)
+    # pay.gov is an external page; the waiver form is a PDF on this site.
+    assert tiles[0]["icon"]["svg_file"].title == "open_in_new.svg"
+    assert tiles[1]["icon"]["svg_file"].title == "PDF_icon.svg"
     assert all(len(tile["link"]) == 1 for tile in tiles)
     assert all(tile["link"][0].block_type == "external_url" for tile in tiles)
     assert tiles[0]["link"][0].value == "https://www.pay.gov/public/form/start/60485840"
