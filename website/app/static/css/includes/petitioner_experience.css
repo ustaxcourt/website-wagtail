@@ -507,10 +507,10 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 }
 
 /* Space below screenshots so the text or image that follows isn't flush against them. */
-.dawson-efile-guide .detailed-timeline-rich-text img {
+.dawson-efile-guide .detailed-timeline-accordion-content img {
     margin-bottom: 24px;
 }
 
-.dawson-efile-guide .detailed-timeline-rich-text > img:last-child {
+.dawson-efile-guide .detailed-timeline-accordion-content > img:last-child {
     margin-bottom: 0;
 }
