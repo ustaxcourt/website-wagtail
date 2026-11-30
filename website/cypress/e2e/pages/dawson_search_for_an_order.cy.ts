@@ -119,7 +119,7 @@ describe("DAWSON How to search for an order guide", () => {
     it("leaves space below screenshots", () => {
         cy.get(".detailed-timeline-accordion-content img").each(($img) => {
             const isLast = $img[0].nextElementSibling === null;
-            expect($img.css("margin-bottom")).to.equal(isLast ? "0px" : "24px");
+            expect($img.css("margin-bottom")).to.equal(isLast ? "16px" : "24px");
         });
     });
 
