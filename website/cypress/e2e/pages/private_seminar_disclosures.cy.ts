@@ -455,8 +455,10 @@ describe("Private Seminar Disclosures — Figma design spec", () => {
     it("year-filter select aligns to the right of the controls row", () => {
         cy.get("body").then(($body) => {
             if ($body.find(".disclosure-controls").length === 0) return;
-            cy.get(".disclosure-controls")
-                .should("have.css", "justify-content", "flex-end");
+            // Chrome 158+ serializes flex-end as flow-end
+            cy.get(".disclosure-controls").should(($controls) => {
+                expect(getComputedStyle($controls[0]).justifyContent).to.match(/^(flex|flow)-end$/);
+            });
         });
     });
 });
