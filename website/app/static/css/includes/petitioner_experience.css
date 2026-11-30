@@ -372,7 +372,7 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 }
 
 .petitioner-resource-main .petitioner-page-heading {
-    row-gap: 15px;
+    row-gap: 16px;
     margin-bottom: 0;
 }
 
@@ -383,11 +383,7 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 }
 
 .petitioner-resource-layout {
-    margin-top: 15px;
-}
-
-.petitioner-resource-main .side-card-main {
-    margin-top: 15px;
+    margin-top: 16px;
 }
 
 .petitioner-resource-rail {
