@@ -8,6 +8,7 @@ omit =
     manage.py
     app/settings/*
     app/wsgi.py
+    home/management/commands/scheduled_publishing_test_page.py
 
 [report]
 omit =
@@ -17,3 +18,4 @@ omit =
     manage.py
     app/settings/*
     app/wsgi.py
+    home/management/commands/scheduled_publishing_test_page.py

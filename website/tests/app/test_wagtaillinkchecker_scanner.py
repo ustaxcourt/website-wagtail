@@ -1,8 +1,17 @@
 """Tests for app/wagtaillinkchecker/scanner.py"""
 
 from unittest.mock import patch, MagicMock
+from types import SimpleNamespace
+import sys
+
+import pytest
 import requests as requests_lib
-from app.wagtaillinkchecker.scanner import Link, get_url, clean_url
+from app.wagtaillinkchecker.scanner import (
+    Link,
+    broken_link_scan,
+    clean_url,
+    get_url,
+)
 
 
 def _make_mock_site(root_url="https://example.com"):
@@ -311,6 +320,25 @@ class TestGetUrl:
         assert "Timeout" in result["error_message"]
         assert result["status_code"] is None
 
+    def test_head_falls_back_to_get_on_generic_request_exception(self):
+        site = _make_mock_site()
+        with (
+            patch(
+                "app.wagtaillinkchecker.scanner.requests.head",
+                side_effect=requests_lib.exceptions.Timeout,
+            ),
+            patch(
+                "app.wagtaillinkchecker.scanner.requests.get",
+                return_value=_make_response(200),
+            ) as get_request,
+        ):
+            result = get_url(
+                "https://example.com", page=None, site=site, get_full_result=False
+            )
+
+        assert result["error"] is False
+        get_request.assert_called_once()
+
 
 # ---------------------------------------------------------------------------
 # clean_url()
@@ -334,3 +362,125 @@ class TestCleanUrl:
 
     def test_empty_string_returns_none(self):
         assert clean_url("", _make_mock_site()) is None
+
+
+class TestBrokenLinkScan:
+    def _run_scan(self, pages, links, *, sync=False):
+        scan = SimpleNamespace(
+            status=None,
+            scan_finished=None,
+            save=MagicMock(),
+        )
+        scan_model = SimpleNamespace(
+            Status=SimpleNamespace(FAILED="FAILED", COMPLETED="COMPLETED"),
+            objects=SimpleNamespace(create=MagicMock(return_value=scan)),
+        )
+        scan_link_model = SimpleNamespace(
+            objects=SimpleNamespace(get_or_create=MagicMock(side_effect=links))
+        )
+        fake_models = SimpleNamespace(Scan=scan_model, ScanLink=scan_link_model)
+
+        site = MagicMock()
+        site.root_url = "https://example.com"
+        site.root_page.get_descendants.return_value.live.return_value.public.return_value = pages
+
+        with (
+            patch.dict(sys.modules, {"app.wagtaillinkchecker.models": fake_models}),
+            patch(
+                "app.wagtaillinkchecker.scanner.settings",
+                SimpleNamespace(BASE_URL="https://canonical.example"),
+            ),
+        ):
+            result = broken_link_scan(site, verbosity=2, sync=sync)
+
+        return result, scan, scan_model, scan_link_model
+
+    def test_scans_and_updates_created_and_reused_links(self, caplog):
+        pages = [
+            SimpleNamespace(full_url="https://example.com/first", pk=1),
+            SimpleNamespace(full_url="https://example.com/shared", pk=2),
+            SimpleNamespace(full_url="https://example.com/unchanged", pk=3),
+        ]
+        created_link = SimpleNamespace(check_link=MagicMock())
+        moved_link = SimpleNamespace(
+            page_id=99,
+            page=None,
+            save=MagicMock(),
+            check_link=MagicMock(),
+        )
+        existing_link = SimpleNamespace(
+            page_id=3,
+            page=None,
+            save=MagicMock(),
+            check_link=MagicMock(),
+        )
+        links = [
+            (created_link, True),
+            (moved_link, False),
+            (existing_link, False),
+        ]
+
+        result, scan, scan_model, scan_link_model = self._run_scan(
+            pages, links, sync=True
+        )
+
+        assert result is scan
+        scan_model.objects.create.assert_called_once()
+        scan_link_model.objects.get_or_create.assert_any_call(
+            url="https://canonical.example/first",
+            scan=scan,
+            defaults={"page": pages[0]},
+        )
+        created_link.check_link.assert_called_once_with(verbosity=2, sync=True)
+        assert moved_link.page is pages[1]
+        moved_link.save.assert_called_once_with(update_fields=["page"])
+        moved_link.check_link.assert_called_once_with(verbosity=2, sync=True)
+        existing_link.save.assert_not_called()
+        existing_link.check_link.assert_not_called()
+        assert scan.status == scan_model.Status.COMPLETED
+        assert scan.scan_finished is not None
+        scan.save.assert_called_once()
+        assert "Checking https://canonical.example/first" in caplog.text
+
+    def test_scan_without_sync_does_not_mark_scan_complete(self):
+        page = SimpleNamespace(full_url="https://example.com/page", pk=1)
+        link = SimpleNamespace(check_link=MagicMock())
+
+        result, scan, _, _ = self._run_scan([page], [(link, True)])
+
+        assert result is scan
+        assert scan.status is None
+        assert scan.scan_finished is None
+        scan.save.assert_not_called()
+        link.check_link.assert_called_once_with(verbosity=2, sync=False)
+
+    def test_scan_marks_failed_and_reraises_on_error(self):
+        scan = SimpleNamespace(status=None, save=MagicMock())
+        scan_model = SimpleNamespace(
+            Status=SimpleNamespace(FAILED="FAILED", COMPLETED="COMPLETED"),
+            objects=SimpleNamespace(create=MagicMock(return_value=scan)),
+        )
+        scan_link_model = SimpleNamespace(
+            objects=SimpleNamespace(
+                get_or_create=MagicMock(side_effect=RuntimeError("scan failed"))
+            )
+        )
+        fake_models = SimpleNamespace(Scan=scan_model, ScanLink=scan_link_model)
+        site = MagicMock()
+        site.root_url = "https://example.com"
+        site.root_page.get_descendants.return_value.live.return_value.public.return_value = [
+            SimpleNamespace(full_url="https://example.com/page", pk=1)
+        ]
+
+        with (
+            patch.dict(sys.modules, {"app.wagtaillinkchecker.models": fake_models}),
+            patch(
+                "app.wagtaillinkchecker.scanner.settings",
+                SimpleNamespace(BASE_URL="https://canonical.example"),
+            ),
+            pytest.raises(RuntimeError, match="scan failed"),
+        ):
+            broken_link_scan(site)
+
+        assert scan.status == scan_model.Status.FAILED
+        scan.save.assert_called_once()

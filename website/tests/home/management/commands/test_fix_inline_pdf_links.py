@@ -1,6 +1,7 @@
 """Tests for fix_inline_pdf_links management command helper methods."""
 
 from io import StringIO
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from home.management.commands.fix_inline_pdf_links import Command
 
@@ -224,6 +225,19 @@ class TestHandleCommand:
             cmd.handle(dry_run=False, verbose=False, page_id=999)
             # Should write error and return without crashing
 
+    def test_handle_does_not_warn_when_replacements_are_found(self):
+        cmd = self._make_cmd()
+
+        def process_pages():
+            cmd.processed_pages = 1
+            cmd.total_replacements = 1
+
+        with patch.object(cmd, "process_all_pages", side_effect=process_pages):
+            cmd.handle(dry_run=False, verbose=True, page_id=None)
+
+        assert "Processing complete." in cmd.stdout.getvalue()
+        assert "No PDF links found." not in cmd.stdout.getvalue()
+
 
 class TestFindDocumentByFilename:
     def _make_cmd(self):
@@ -309,3 +323,301 @@ class TestProcessSinglePage:
             with patch("home.management.commands.fix_inline_pdf_links.transaction"):
                 cmd.process_single_page(page)
                 page.save.assert_called_once()
+
+
+class TestCommandSetupAndPageProcessing:
+    def test_command_initializes_state_and_registers_arguments(self):
+        document_model = MagicMock()
+        with patch(
+            "home.management.commands.fix_inline_pdf_links.get_document_model",
+            return_value=document_model,
+        ):
+            cmd = Command()
+
+        assert cmd.Document is document_model
+        assert cmd.processed_pages == 0
+        assert cmd.total_replacements == 0
+        assert cmd.page_replacements == []
+
+        parser = MagicMock()
+        cmd.add_arguments(parser)
+        assert parser.add_argument.call_count == 3
+
+    def test_process_all_pages_processes_live_specific_pages(self):
+        cmd = TestProcessSinglePage()._make_cmd()
+        pages = [MagicMock(), MagicMock()]
+        with (
+            patch(
+                "home.management.commands.fix_inline_pdf_links.Page.objects.live"
+            ) as live_pages,
+            patch.object(cmd, "process_single_page") as process_single_page,
+        ):
+            live_pages.return_value.specific.return_value = pages
+            cmd.process_all_pages()
+
+        process_single_page.assert_has_calls([((pages[0],),), ((pages[1],),)])
+
+    def test_process_single_page_processes_fields_in_verbose_mode_and_respects_dry_run(
+        self,
+    ):
+        cmd = TestProcessSinglePage()._make_cmd()
+        cmd.verbose = True
+        page = SimpleNamespace(
+            title="Test",
+            id=3,
+            slug="test",
+            body=[SimpleNamespace(block_type="paragraph", value="old")],
+            html_content='<a href="/docs/test.pdf">PDF</a>',
+            path='<a href="/docs/path.pdf">excluded</a>',
+            not_editable='<a href="/docs/ignored.pdf">ignored</a>',
+            unmatched_html='<a href="/docs/unmatched.pdf">unmatched</a>',
+            _meta=SimpleNamespace(
+                get_fields=lambda: [
+                    SimpleNamespace(name="not_editable", editable=False),
+                    SimpleNamespace(name="path", editable=True),
+                    SimpleNamespace(name="body", editable=True),
+                    SimpleNamespace(name="html_content", editable=True),
+                    SimpleNamespace(name="unmatched_html", editable=True),
+                    SimpleNamespace(name="other", editable=True),
+                ]
+            ),
+            save=MagicMock(),
+        )
+        cmd.page_replacements = []
+
+        def process_streamfield(body):
+            cmd.page_replacements.append(("body.pdf", "Body PDF", 11))
+            return ["updated"], 1
+
+        with (
+            patch.object(
+                cmd, "process_streamfield", side_effect=process_streamfield
+            ) as process_streamfield,
+            patch.object(
+                cmd,
+                "process_html_content",
+                side_effect=lambda content: (
+                    (content.replace("PDF", "document"), 1)
+                    if "test.pdf" in content
+                    else (content, 0)
+                ),
+            ) as process_html_content,
+            patch(
+                "home.management.commands.fix_inline_pdf_links.transaction.atomic"
+            ) as atomic,
+        ):
+            cmd.process_single_page(page)
+
+        assert process_streamfield.called
+        assert process_html_content.call_count == 2
+        assert page.body == ["updated"]
+        assert page.html_content == '<a href="/docs/test.pdf">document</a>'
+        assert page.path == '<a href="/docs/path.pdf">excluded</a>'
+        assert page.unmatched_html == '<a href="/docs/unmatched.pdf">unmatched</a>'
+        page.save.assert_called_once()
+        atomic.assert_called_once()
+        assert cmd.processed_pages == 1
+        assert cmd.total_replacements == 1
+        assert "Page type: SimpleNamespace" in cmd.stdout.getvalue()
+        assert "Body length: 1" in cmd.stdout.getvalue()
+
+        dry_run_cmd = TestProcessSinglePage()._make_cmd()
+        dry_run_cmd.dry_run = True
+        dry_run_cmd.page_replacements = [("test.pdf", "Test PDF", 12)]
+        dry_run_page = SimpleNamespace(
+            title="Test",
+            id=4,
+            slug="test",
+            body=[SimpleNamespace(block_type="paragraph", value="old")],
+            _meta=SimpleNamespace(get_fields=lambda: []),
+            save=MagicMock(),
+        )
+        with patch.object(
+            dry_run_cmd, "process_streamfield", return_value=(["updated"], 1)
+        ):
+            dry_run_cmd.process_single_page(dry_run_page)
+        dry_run_page.save.assert_not_called()
+
+        verbose_no_body_cmd = TestProcessSinglePage()._make_cmd()
+        verbose_no_body_cmd.verbose = True
+        verbose_no_body_page = SimpleNamespace(
+            title="No Body",
+            id=5,
+            slug="no-body",
+            _meta=SimpleNamespace(get_fields=lambda: []),
+        )
+        verbose_no_body_cmd.process_single_page(verbose_no_body_page)
+        assert "Page type: SimpleNamespace" in verbose_no_body_cmd.stdout.getvalue()
+        assert "Body length:" not in verbose_no_body_cmd.stdout.getvalue()
+
+
+class TestProcessStreamfield:
+    def _make_cmd(self):
+        return TestProcessHtmlContent()._make_cmd()
+
+    def test_processes_rich_text_struct_list_and_string_values(self):
+        from wagtail.rich_text import RichText
+
+        cmd = self._make_cmd()
+        cmd.verbose = True
+        document = SimpleNamespace(id=7, title="Found")
+        cmd.find_document_by_filename = MagicMock(return_value=document)
+        rich_text_block = SimpleNamespace(
+            block_type="rich_text",
+            value=RichText('<a href="/docs/rich.pdf">Rich</a>'),
+        )
+        struct_block = SimpleNamespace(
+            block_type="struct",
+            value={"content": '<a href="/docs/struct.pdf">Struct</a>'},
+        )
+        list_block = SimpleNamespace(
+            block_type="list",
+            value=['<a href="/docs/list.pdf">List</a>'],
+        )
+        string_block = SimpleNamespace(
+            block_type="string",
+            value='<a href="/docs/string.pdf">String</a>',
+        )
+        plain_string_block = SimpleNamespace(
+            block_type="plain_string", value="No PDF link"
+        )
+        ignored_block = SimpleNamespace(block_type="ignored", value=42)
+        streamfield = [
+            rich_text_block,
+            struct_block,
+            list_block,
+            string_block,
+            plain_string_block,
+            ignored_block,
+        ]
+
+        result, replacements = cmd.process_streamfield(streamfield)
+
+        assert result is streamfield
+        assert replacements == 4
+        assert 'linktype="document"' in rich_text_block.value.source
+        assert 'linktype="document"' in struct_block.value["content"]
+        assert 'linktype="document"' in list_block.value[0]
+        assert 'linktype="document"' in string_block.value
+        assert "Block 0: rich_text" in cmd.stdout.getvalue()
+
+    def test_process_streamfield_skips_blocks_without_values(self):
+        cmd = self._make_cmd()
+        block = SimpleNamespace(block_type="missing")
+
+        result, replacements = cmd.process_streamfield([block])
+
+        assert result == [block]
+        assert replacements == 0
+
+    def test_does_not_replace_unmatched_rich_text_or_struct_values(self):
+        from wagtail.rich_text import RichText
+
+        cmd = self._make_cmd()
+        rich_text_block = SimpleNamespace(
+            block_type="rich_text", value=RichText("<p>No link</p>")
+        )
+        struct_block = SimpleNamespace(
+            block_type="struct", value={"content": "<p>No link</p>"}
+        )
+
+        result, replacements = cmd.process_streamfield([rich_text_block, struct_block])
+
+        assert result[0].value.source == "<p>No link</p>"
+        assert result[1].value["content"] == "<p>No link</p>"
+        assert replacements == 0
+
+
+class TestNestedBlockBranches:
+    def _make_cmd(self):
+        return TestProcessHtmlContent()._make_cmd()
+
+    def test_struct_block_replaces_richtextblock_source_and_ignores_other_values(self):
+        class RichTextBlockValue:
+            def __init__(self, source):
+                self.source = source
+
+        cmd = self._make_cmd()
+        cmd.find_document_by_filename = MagicMock(
+            return_value=SimpleNamespace(id=11, title="Found")
+        )
+        struct = {
+            "rich_block": RichTextBlockValue('<a href="/docs/struct.pdf">Struct</a>'),
+            "unchanged_rich_block": RichTextBlockValue("<p>No link</p>"),
+            "plain_text": "No link",
+            "number": 123,
+            "nested_dict": {"text": '<a href="/docs/nested.pdf">Nested</a>'},
+            "nested_list": ["<p>Plain list item</p>"],
+        }
+
+        replacements = cmd.process_struct_block(struct)
+
+        assert replacements == 2
+        assert 'linktype="document"' in struct["rich_block"].source
+        assert struct["unchanged_rich_block"].source == "<p>No link</p>"
+        assert 'linktype="document"' in struct["nested_dict"]["text"]
+        assert struct["plain_text"] == "No link"
+
+    def test_list_block_processes_richtext_source_and_ignores_other_objects(self):
+        class RichTextBlockValue:
+            def __init__(self, source):
+                self.source = source
+
+        cmd = self._make_cmd()
+        cmd.find_document_by_filename = MagicMock(
+            return_value=SimpleNamespace(id=13, title="Found")
+        )
+        values = [
+            RichTextBlockValue('<a href="/docs/list.pdf">List</a>'),
+            object(),
+            "plain text",
+        ]
+
+        replacements = cmd.process_list_block(values)
+
+        assert replacements == 1
+        assert 'linktype="document"' in values[0].source
+
+    def test_struct_block_richtext_value_without_source_attribute(self):
+        class FakeRichText:
+            def __init__(self, content):
+                self.content = content
+
+            def __str__(self):
+                return self.content
+
+        cmd = self._make_cmd()
+        cmd.find_document_by_filename = MagicMock(
+            return_value=SimpleNamespace(id=14, title="Found")
+        )
+        struct = {
+            "rich_text": FakeRichText('<a href="/docs/rich.pdf">Rich</a>'),
+            "unchanged_rich_text": FakeRichText("<p>No link</p>"),
+        }
+
+        with patch(
+            "home.management.commands.fix_inline_pdf_links.RichText", FakeRichText
+        ):
+            replacements = cmd.process_struct_block(struct)
+
+        assert replacements == 1
+        assert 'linktype="document"' in struct["rich_text"].content
+        assert struct["unchanged_rich_text"].content == "<p>No link</p>"
+
+    def test_dict_fallback_branches_when_items_attribute_is_unavailable(self):
+        class DictWithoutItems(dict):
+            @property
+            def items(self):
+                raise AttributeError
+
+        cmd = self._make_cmd()
+        value = DictWithoutItems()
+        cmd.process_struct_block = MagicMock(return_value=1)
+        block = SimpleNamespace(block_type="dict", value=value)
+
+        _, streamfield_replacements = cmd.process_streamfield([block])
+        list_replacements = cmd.process_list_block([value])
+
+        assert streamfield_replacements == 1
+        assert list_replacements == 1
+        assert cmd.process_struct_block.call_count == 2
