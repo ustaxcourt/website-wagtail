@@ -394,6 +394,10 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     margin-top: 16px;
 }
 
+.petitioner-resource-main .side-card-main {
+    margin-top: 16px;
+}
+
 .petitioner-resource-rail {
     margin-top: 32px;
 }
