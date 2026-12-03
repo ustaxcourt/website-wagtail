@@ -162,6 +162,22 @@ class TestPurgeCacheForSnippetRelatedPages:
                 purge_cache_for_snippet_related_pages(request, instance)
                 mock_purge.assert_called_once()
 
+    def test_anchor_alias_edit_does_not_purge(self):
+        """Anchor aliases skip the purge (which would otherwise fall back to a
+        full-site '/*' purge); cached pages pick them up within 5 minutes."""
+        from home.wagtail_hooks import purge_cache_for_snippet_related_pages
+
+        request = MagicMock()
+
+        class AnchorAlias:
+            pass
+
+        with patch("home.wagtail_hooks.purge_cloudflare_root") as mock_purge_root:
+            with patch("home.wagtail_hooks.purge_pages_from_cache") as mock_purge:
+                purge_cache_for_snippet_related_pages(request, AnchorAlias())
+        mock_purge_root.assert_not_called()
+        mock_purge.assert_not_called()
+
     def test_large_affected_page_set_uses_wildcard_purge(self):
         """Regardless of snippet type, once the affected page count exceeds the
         threshold, a single wildcard purge is used instead of purging pages

@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags env_tags wagtailsettings_tags %}
+{% load static wagtailcore_tags env_tags wagtailsettings_tags anchor_alias_tags %}
 {% get_settings %}
 <!DOCTYPE html>
 <html lang="en">
@@ -170,6 +170,7 @@
       </button>
       {# Global javascript #}
       {% block extra_js %}{# Override this in templates to add extra javascript #}{% endblock %}
+      {% anchor_aliases %}
       <script type="text/javascript">
             document.addEventListener("DOMContentLoaded", () => {
                   const last_navbar_menu_id = "last-nav-list";
