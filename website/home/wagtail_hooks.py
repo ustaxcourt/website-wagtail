@@ -242,6 +242,8 @@ def purge_cache_for_snippet_related_pages(request, instance):
     snippet_type = type(instance).__name__.lower()
 
     path_map = {
+        # Pages are only cached for 5 minutes, so alias edits skip the purge
+        "anchoralias": [],
         "commontext": ["/"],
         "fancycard": ["/"],
         "judgecollection": ["/home/judges/"],
