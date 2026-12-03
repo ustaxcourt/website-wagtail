@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <meta name="description" content="This page has moved." />
+        <title>Redirecting | United States Tax Court</title>
+    </head>
+    <body>
+        <main>
+            <h1>This page has moved</h1>
+            <p>
+                <span id="redirect-message">Continue to</span>
+                <a id="redirect-link" href="{{ page.default_redirect_url }}">{{ page.default_redirect_url }}</a>
+            </p>
+            <noscript>
+                {% if page.redirects %}
+                    <p>If your link included a section after "#", choose it below.</p>
+                    <ul>
+                        {% for block in page.redirects %}
+                            <li>
+                                #{{ block.value.fragment }}:
+                                <a href="{{ block.value.url }}">{{ block.value.url }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </noscript>
+        </main>
+        {% if not request.is_preview %}
+            {{ redirect_data|json_script:"redirect-data" }}
+            <script src="{% static 'js/fragment-redirect.js' %}"></script>
+        {% endif %}
+    </body>
+</html>

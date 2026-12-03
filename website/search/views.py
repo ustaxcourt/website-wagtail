@@ -10,6 +10,7 @@ from wagtail.blocks import StreamValue
 from wagtail.contrib.search_promotions.models import Query, SearchPromotion
 from wagtail.rich_text import RichText
 
+from home.models.pages.fragment_redirect import FragmentRedirectPage
 from home.models.snippets.judges import JudgeProfile
 from django.db.models import Q
 
@@ -149,9 +150,15 @@ def search(request):
         # Also, prepare a set of promoted page IDs for efficient lookup
         promoted_page_ids = {p.page.id for p in search_promotions if p.page}
 
+        redirect_page_ids = set(
+            FragmentRedirectPage.objects.values_list("pk", flat=True)
+        )
         filtered_search_results = []
         for result in search_results:
-            if result.title not in SEARCH_EXCLUSION_PAGES:
+            if (
+                result.title not in SEARCH_EXCLUSION_PAGES
+                and result.pk not in redirect_page_ids
+            ):
                 # Add search snippet
                 result.search_snippet = get_search_snippet(result)
                 filtered_search_results.append(result)
