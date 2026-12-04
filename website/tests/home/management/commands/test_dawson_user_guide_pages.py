@@ -24,7 +24,7 @@ DAWSON_PAGES = [
     (
         DawsonHowToEfilePetition,
         "dawson-how-to-e-file-a-petition",
-        "WAG-1450: Populate e-file Petition guide timeline and instructions",
+        "WAG-1450: Populate e-file petition guide timeline and instructions",
     ),
     (
         DawsonHowToPayFilingFee,
@@ -98,6 +98,10 @@ class TestDawsonUserGuidePages(TestCase):
         # Most DAWSON pages attach this navigation ribbon.
         NavigationRibbon.objects.create(name="Guidance for Petitioners Ribbon")
         for filename in DawsonHowToEfilePetition.DOCUMENT_FILENAMES.values():
+            for tag_name in get_tags_for_document(filename):
+                Tag.objects.get_or_create(name=tag_name)
+
+        for filename in DawsonHowToEfilePetition.IMAGE_FILENAMES.values():
             for tag_name in get_tags_for_document(filename):
                 Tag.objects.get_or_create(name=tag_name)
 

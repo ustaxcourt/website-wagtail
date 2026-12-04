@@ -67,7 +67,7 @@ def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placehol
     )
     timeline = page.body[0].value
 
-    assert page.title == "How to e-file a Petition"
+    assert page.title == "How to e-file a petition"
     assert page.show_floating_definitions_button is True
     assert (
         page.breadcrumb_title == "DAWSON User Guides & Electronic Filing Instructions"
@@ -77,11 +77,11 @@ def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placehol
     introduction = timeline["introduction"].source
     assert introduction.count("<p>") == 2
     assert (
-        "management system.</p><p>In most cases, the Court must receive" in introduction
+        "management system.</p><p>A petition should only be filed once." in introduction
     )
     assert timeline["show_numbers_in_bubbles"] is True
     assert timeline["warning_callout"]["heading"] == "Important Reminder"
-    assert len(timeline["phases"]) == 5
+    assert len(timeline["phases"]) == 4
     assert all(not phase.value["your_tasks"] for phase in timeline["phases"])
     assert all(phase.value["default_to_open"] for phase in timeline["phases"])
     assert script.execution_status == "SUCCESS"
