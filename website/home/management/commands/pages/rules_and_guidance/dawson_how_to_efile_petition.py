@@ -21,7 +21,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
     SCRIPT_NAME = "WAG-1450: Populate e-file petition guide timeline and instructions"
     RESOURCE_SCRIPT_NAME = "WAG-1485: Add related resources to How to e-file a petition"
     INFO_ICON_SCRIPT_NAME = "WAG-1485: Fix e-file resource info icon rendering"
-    BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing instructions"
+    BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
     ELECTRONICALLY_FILE_SCRIPT_NAME = (
         "WAG-1485: Update content in phase 4 of How to e-file a petition"
     )
@@ -216,8 +216,8 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
     def get_image_id(self, imagename, filename):
         image = Image.objects.filter(title=imagename).first()
         if image is None:
-            image = self.load_document_from_documents_dir(
-                subdirectory=None,
+            image = self.load_image_from_images_dir(
+                subdirectory="dawson",
                 filename=filename,
                 title=imagename,
             )
