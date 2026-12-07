@@ -128,6 +128,7 @@ class PetitionersTimelinePageInitializer(PageInitializer):
                         "value": {
                             "title": "United States Tax Court Case Timeline",
                             "introduction": '<p data-block-key="lamyb">Please note: The timeline of every court case is different. This is a general timeline to help you<br/>understand the lifecycle of a case and should not be used for planning purposes.</p>',
+                            "print_button_text": "Print Detailed Timeline",
                             "phases": [
                                 {
                                     "type": "phase",
@@ -349,7 +350,7 @@ class PetitionersTimelinePageInitializer(PageInitializer):
                                                 "type": "item",
                                                 "value": {
                                                     "text": '<p data-block-key="l4ngx"><b>Organize evidence to support your position.</b></p>',
-                                                    "subtext": '<p data-block-key="7tw0u">Documents, receipts, bank statements, etc. Make sure you have copies for yourself, the IRS, and the Judge.</p>',
+                                                    "subtext": '<p data-block-key="7tw0u">Documents, receipts, bank statements, etc. Make sure you have copies for yourself, the IRS, and the judge.</p>',
                                                 },
                                                 "id": "3213a259-bd28-4ae2-87a7-5198104d0f5e",
                                             },

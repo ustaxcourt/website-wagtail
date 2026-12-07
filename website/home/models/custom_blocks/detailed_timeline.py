@@ -45,11 +45,17 @@ class DetailedTimelinePhaseBlock(blocks.StructBlock):
         label="Date Range",
     )
 
-    show_info_icon = blocks.BooleanBlock(
-        required=False,
-        default=False,
-        label="Info Icon in Bubble?",
-        help_text="Check to display an info icon in this Phase's bubble instead of its number.",
+    bubble_content = blocks.ChoiceBlock(
+        choices=[
+            ("number", "Number"),
+            ("info", "Info"),
+            ("scale", "Scale"),
+            ("user", "User"),
+        ],
+        default="number",
+        required=True,
+        label="Bubble Content",
+        help_text="Choose the content to be displayed in this phase’s bubble, if shown.",
     )
 
     instructions = blocks.RichTextBlock(
@@ -131,6 +137,13 @@ class DetailedTimelineBlock(blocks.StructBlock):
     introduction = blocks.RichTextBlock(
         help_text="Text to be displayed under the detailed timeline's title.",
         required=True,
+    )
+
+    print_button_text = blocks.CharBlock(
+        max_length=255,
+        required=True,
+        help_text="Text to be displayed at the beginning of the detailed timeline.",
+        default="Print",
     )
 
     show_title = blocks.BooleanBlock(
