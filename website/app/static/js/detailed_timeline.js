@@ -116,11 +116,6 @@
         let titleText = printTitle;
 
         if (isPetitionGuide) {
-            clone.querySelectorAll(
-                ".detailed-timeline-header-text > p, .detailed-timeline-warning"
-            ).forEach(function(element) {
-                element.remove();
-            });
             const pageTitle = printRoot.closest(".dawson-efile-guide")
                 .querySelector('[data-testid="page-title"]');
             titleText = pageTitle.textContent.trim();
@@ -132,7 +127,7 @@
         ) {
             const titleBlock = document.createElement("div");
             titleBlock.className = "detailed-timeline-title-block";
-            const title = document.createElement("h2");
+            const title = document.createElement("h1");
             title.textContent = titleText;
             titleBlock.appendChild(title);
             clone.querySelector(".detailed-timeline-header-text").prepend(titleBlock);
