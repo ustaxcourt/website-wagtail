@@ -7,7 +7,7 @@ describe("DAWSON How to e-file a Petition guide", () => {
     });
 
     it("renders the breadcrumb, introduction, reminder, and numbered phases", () => {
-        cy.get('[data-testid="page-title"]').should("contain.text", "How to e-file a Petition");
+        cy.get('[data-testid="page-title"]').should("contain.text", "How to e-file a petition");
         cy.get(".petitioner-breadcrumb-link")
             .should("contain.text", "DAWSON User Guides & Electronic Filing Instructions")
             .and("have.attr", "href")
@@ -26,7 +26,7 @@ describe("DAWSON How to e-file a Petition guide", () => {
             .should("contain.text", "Important Reminder")
             .and("have.css", "text-transform", "uppercase");
         cy.get(".detailed-timeline-warning")
-            .and("contain.text", "A petition should only be filed once.");
+            .and("contain.text", "Petitions received after this time may be untimely, and your case may be dismissed.");
         cy.get(".detailed-timeline-warning-sr-label")
             .should("have.text", "Warning");
         cy.get(".detailed-timeline-accordion-content p")
@@ -41,11 +41,10 @@ describe("DAWSON How to e-file a Petition guide", () => {
         );
 
         const phaseTitles = [
-            "Gather Your Information and Documents",
+            "Before You Electronically File a Petition",
             "Create a DAWSON Account",
             "Start Your Case and File Your Petition",
-            "Receive Your Docket Number and Pay the Filing Fee",
-            "Manage Your Case in DAWSON",
+            "Electronically File Documents and Other Actions in DAWSON",
         ];
         cy.get(".detailed-timeline-phase").should("have.length", phaseTitles.length);
         cy.get(".detailed-timeline-phase h2.detailed-timeline-accordion-title")
@@ -63,7 +62,7 @@ describe("DAWSON How to e-file a Petition guide", () => {
         });
     });
 
-    it("opens all five phases by default and supports collapse and expand", () => {
+    it("opens all four phases by default and supports collapse and expand", () => {
         cy.get(".detailed-timeline-expand-button")
             .should("have.attr", "aria-expanded", "true")
             .and("contain.text", "Collapse All");
@@ -72,7 +71,7 @@ describe("DAWSON How to e-file a Petition guide", () => {
         cy.get(".detailed-timeline-expand-button").click()
             .should("have.attr", "aria-expanded", "false")
             .and("contain.text", "Expand All");
-        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 5);
+        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 4);
 
         cy.get(".detailed-timeline-expand-button").click()
             .should("have.attr", "aria-expanded", "true")
@@ -83,12 +82,12 @@ describe("DAWSON How to e-file a Petition guide", () => {
     it("prints the page title and expanded guide content", () => {
         cy.get(".detailed-timeline-expand-button").click()
             .should("have.attr", "aria-expanded", "false");
-        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 5);
+        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 4);
         cy.window().then((window) => cy.stub(window, "print").as("nativePrint"));
         cy.get(".detailed-timeline-print-button").should("contain.text", "Print").click();
 
         cy.get(".detailed-timeline-print-host")
-            .should("contain.text", "How to e-file a Petition");
+            .should("contain.text", "How to e-file a petition");
         cy.get(".detailed-timeline-print-host .detailed-timeline-header-text p")
             .should("exist");
         cy.get(".detailed-timeline-print-host .detailed-timeline-warning")
@@ -98,17 +97,17 @@ describe("DAWSON How to e-file a Petition guide", () => {
         cy.get(".detailed-timeline-print-host .detailed-timeline-rectangle")
             .should("have.length", 1)
             .find(".detailed-timeline-title-block h1")
-            .should("have.text", "How to e-file a Petition");
+            .should("have.text", "How to e-file a petition");
         cy.get(".detailed-timeline-print-host")
             .should("contain.text", "Before starting the e-filing process")
             .and("contain.text", "A petition should only be filed once.");
         cy.get(".detailed-timeline-print-host .detailed-timeline-phase")
-            .should("have.length", 5);
+            .should("have.length", 4);
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden")
             .should("not.exist");
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-header-button")
             .each(($button) => expect($button).to.have.attr("aria-expanded", "true"));
-        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 5);
+        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 4);
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 
