@@ -45,7 +45,7 @@ DAWSON_PAGES = [
     (
         DawsonHowToPayFilingFee,
         "dawson-how-to-pay-filing-fee",
-        "WAG-1450: How to pay the filing fee",
+        "WAG-1442: Populate How to pay the filing fee guide",
     ),
     (
         DawsonTroubleshootFileUploads,
@@ -55,12 +55,12 @@ DAWSON_PAGES = [
     (
         DawsonHowToSearchForACase,
         "dawson-how-to-search-for-a-case",
-        "WAG-1450: How to search for a case",
+        "WAG-1444: Populate How to search for a case guide",
     ),
     (
         DawsonHowToSearchForAnOrder,
         "dawson-how-to-search-for-an-order",
-        "WAG-1450: How to search for an order",
+        "WAG-1445: Populate How to search for an order guide",
     ),
     (
         DawsonHowToSearchForAnOpinion,
@@ -75,7 +75,7 @@ DAWSON_PAGES = [
     (
         DawsonHowToViewDashboard,
         "dawson-how-to-view-dashboard",
-        "WAG-1450: How to view the DAWSON dashboard",
+        "WAG-1448: Populate How to view the DAWSON dashboard guide",
     ),
 ]
 
@@ -107,9 +107,14 @@ class TestDawsonUserGuidePages(TestCase):
 
         # Most DAWSON pages attach this navigation ribbon.
         NavigationRibbon.objects.create(name="Guidance for Petitioners Ribbon")
-        for filename in DawsonHowToEfilePetition.DOCUMENT_FILENAMES.values():
-            for tag_name in get_tags_for_document(filename):
-                Tag.objects.get_or_create(name=tag_name)
+        for guide in (
+            DawsonHowToEfilePetition,
+            DawsonHowToPayFilingFee,
+            DawsonHowToViewDashboard,
+        ):
+            for filename in guide.DOCUMENT_FILENAMES.values():
+                for tag_name in get_tags_for_document(filename):
+                    Tag.objects.get_or_create(name=tag_name)
 
     def test_registered_only_in_update_pages(self):
         for initializer, _, _ in DAWSON_PAGES:
