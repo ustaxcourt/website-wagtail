@@ -89,18 +89,18 @@ describe("DAWSON How to e-file a Petition guide", () => {
         cy.get(".detailed-timeline-print-host")
             .should("contain.text", "How to e-file a petition");
         cy.get(".detailed-timeline-print-host .detailed-timeline-header-text p")
-            .should("not.exist");
+            .should("exist");
         cy.get(".detailed-timeline-print-host .detailed-timeline-warning")
-            .should("not.exist");
+            .should("exist");
         cy.get(".detailed-timeline-print-host .enhanced-page")
             .should("not.exist");
         cy.get(".detailed-timeline-print-host .detailed-timeline-rectangle")
             .should("have.length", 1)
-            .find(".detailed-timeline-title-block h2")
+            .find(".detailed-timeline-title-block h1")
             .should("have.text", "How to e-file a petition");
         cy.get(".detailed-timeline-print-host")
-            .should("not.contain.text", "Before starting the e-filing process, review the information below.")
-            .and("not.contain.text", "A petition should only be filed once.");
+            .should("contain.text", "Before starting the e-filing process")
+            .and("contain.text", "A petition should only be filed once.");
         cy.get(".detailed-timeline-print-host .detailed-timeline-phase")
             .should("have.length", 4);
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden")
