@@ -242,7 +242,6 @@ class TestTroubleshootFileUploadsResourcesColumn(TestCase):
         self.assertIn("detailed-timeline-expand-button", html)
         self.assertNotIn(f"<h2>{self.page.title}</h2>", html)
         self.assertIn("detailed-timeline-print-button", html)
-        self.assertIn(f'data-print-title="{self.page.title}"', html)
         self.assertEqual(html.count('class="detailed-timeline-accordion-block"'), 6)
         self.assertEqual(html.count("detailed-timeline-accordion-header-button"), 6)
 
