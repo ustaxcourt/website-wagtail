@@ -94,6 +94,7 @@ class TestDawsonUserGuidePages(TestCase):
                 slug="petitioners-prepare-to-file",
             )
         )
+        home_page.add_child(instance=Page(title="DAWSON", slug="dawson"))
 
         # Most DAWSON pages attach this navigation ribbon.
         NavigationRibbon.objects.create(name="Guidance for Petitioners Ribbon")
@@ -104,6 +105,18 @@ class TestDawsonUserGuidePages(TestCase):
         for filename in DawsonHowToEfilePetition.IMAGE_FILENAMES.values():
             for tag_name in get_tags_for_document(filename):
                 Tag.objects.get_or_create(name=tag_name)
+
+        for (
+            _,
+            icon_filename,
+            target_type,
+            target,
+        ) in DawsonHowToEfilePetition.RESOURCE_CARDS:
+            for tag_name in get_tags_for_document(icon_filename):
+                Tag.objects.get_or_create(name=tag_name)
+            if target_type == "document":
+                for tag_name in get_tags_for_document(target):
+                    Tag.objects.get_or_create(name=tag_name)
 
     def test_registered_only_in_update_pages(self):
         for initializer, _, _ in DAWSON_PAGES:

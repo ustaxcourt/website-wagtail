@@ -11,6 +11,7 @@ from home.management.commands.pages.rules_and_guidance.dawson_how_to_efile_petit
 from home.management.commands.update_pages import pages_to_update
 from home.models.pages.petitioner_experience import PetitionerExperiencePage
 from home.models.utils.execute_script import ExecuteScript
+from search.dawson_client import get_environment_specific_dawson_url
 
 
 def create_page_dependencies():
@@ -31,7 +32,8 @@ def create_page_dependencies():
     filing_checklist_page = home_page.add_child(
         instance=Page(title="Prepare to File", slug="petitioners-prepare-to-file")
     )
-    return home_page, user_guides_page, filing_checklist_page
+    dawson_page = home_page.add_child(instance=Page(title="DAWSON", slug="dawson"))
+    return home_page, user_guides_page, filing_checklist_page, dawson_page
 
 
 @pytest.mark.django_db
@@ -39,7 +41,9 @@ def create_page_dependencies():
 def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placeholder):
     assert DawsonHowToEfilePetitionPageInitializer in pages_to_update
 
-    home_page, user_guides_page, filing_checklist_page = create_page_dependencies()
+    home_page, user_guides_page, filing_checklist_page, dawson_page = (
+        create_page_dependencies()
+    )
 
     if existing_placeholder:
         placeholder = home_page.add_child(
@@ -92,33 +96,36 @@ def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placehol
     )
     resource_tiles = page.resource_cards[0].value["tiles"]
     assert [tile["title"] for tile in resource_tiles] == [
+        "DAWSON",
+        "DAWSON Help",
         "DAWSON Self-Represented (Pro se) Electronic Filing Instructions",
-        "DAWSON Public Training Guide",
+        "DAWSON Practitioner Electronic Filing Instructions",
         "DAWSON Training Video: Petitioners",
-        "DAWSON User Guides",
         "Filing Checklist - Pro se",
     ]
     assert [tile["icon"]["svg_file"].title for tile in resource_tiles] == [
+        "DAWSON_icon.svg",
+        "DAWSON_icon.svg",
         "PDF_icon.svg",
         "PDF_icon.svg",
         "videocam-icon.svg",
         "material_info_symbol.svg",
-        "material_info_symbol.svg",
     ]
     assert [
         tile["link"][0].block_type == "external_url" for tile in resource_tiles
-    ] == [True, True, True, False, False]
-    assert resource_tiles[0]["link"][0].value.endswith(
+    ] == [True, False, True, True, True, False]
+    assert resource_tiles[0]["link"][0].value == get_environment_specific_dawson_url()
+    assert resource_tiles[1]["link"][0].value.pk == dawson_page.pk
+    assert resource_tiles[2]["link"][0].value.endswith(
         "DAWSON_Petitioner_Training_Guide.pdf"
     )
-    assert resource_tiles[1]["link"][0].value.endswith(
-        "DAWSON_Public_Training_Guide.pdf"
+    assert resource_tiles[3]["link"][0].value.endswith(
+        "DAWSON_Practitioner_Training_Guide.pdf"
     )
-    assert resource_tiles[2]["link"][0].value.endswith(
+    assert resource_tiles[4]["link"][0].value.endswith(
         "petitioners-how-to-efile-a-petition-in-dawson.mp4"
     )
-    assert resource_tiles[3]["link"][0].value.pk == user_guides_page.pk
-    assert resource_tiles[4]["link"][0].value.pk == filing_checklist_page.pk
+    assert resource_tiles[5]["link"][0].value.pk == filing_checklist_page.pk
     assert resource_script.execution_status == "SUCCESS"
     assert (
         ExecuteScript.objects.get(
@@ -151,7 +158,7 @@ def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placehol
 
 @pytest.mark.django_db
 def test_resource_script_updates_an_existing_page_without_replacing_its_body():
-    home_page, _, _ = create_page_dependencies()
+    home_page, _, _, _ = create_page_dependencies()
     page = home_page.add_child(
         instance=PetitionerExperiencePage(
             title="How to e-file a Petition",
@@ -174,7 +181,7 @@ def test_resource_script_updates_an_existing_page_without_replacing_its_body():
 
     page.refresh_from_db()
     assert not page.body
-    assert len(page.resource_cards[0].value["tiles"]) == 5
+    assert len(page.resource_cards[0].value["tiles"]) == 6
     assert (
         ExecuteScript.objects.get(
             command_name=DawsonHowToEfilePetitionPageInitializer.RESOURCE_SCRIPT_NAME
@@ -185,7 +192,7 @@ def test_resource_script_updates_an_existing_page_without_replacing_its_body():
 
 @pytest.mark.django_db
 def test_failed_resource_script_is_retried_on_the_next_run():
-    home_page, _, _ = create_page_dependencies()
+    home_page, _, _, _ = create_page_dependencies()
     page = home_page.add_child(
         instance=PetitionerExperiencePage(
             title="How to e-file a Petition",
@@ -219,7 +226,7 @@ def test_failed_resource_script_is_retried_on_the_next_run():
         DawsonHowToEfilePetitionPageInitializer().run()
 
     page.refresh_from_db()
-    assert len(page.resource_cards[0].value["tiles"]) == 5
+    assert len(page.resource_cards[0].value["tiles"]) == 6
     assert sorted(
         ExecuteScript.objects.filter(command_name=resource_script).values_list(
             "execution_status", flat=True
@@ -229,7 +236,7 @@ def test_failed_resource_script_is_retried_on_the_next_run():
 
 @pytest.mark.django_db
 def test_resource_script_populates_an_empty_resource_cards_block():
-    home_page, _, _ = create_page_dependencies()
+    home_page, _, _, _ = create_page_dependencies()
     page = home_page.add_child(
         instance=PetitionerExperiencePage(
             title="How to e-file a Petition",
@@ -259,12 +266,12 @@ def test_resource_script_populates_an_empty_resource_cards_block():
         DawsonHowToEfilePetitionPageInitializer().add_resource_cards()
 
     page.refresh_from_db()
-    assert len(page.resource_cards[0].value["tiles"]) == 5
+    assert len(page.resource_cards[0].value["tiles"]) == 6
 
 
 @pytest.mark.django_db
 def test_info_icon_update_replaces_existing_resource_card_icons():
-    home_page, _, _ = create_page_dependencies()
+    home_page, _, _, _ = create_page_dependencies()
     initializer = DawsonHowToEfilePetitionPageInitializer()
     old_icon = initializer.load_document_from_documents_dir(
         subdirectory=None,
@@ -295,13 +302,13 @@ def test_info_icon_update_replaces_existing_resource_card_icons():
     assert [
         tile["icon"]["svg_file"].title
         for tile in page.resource_cards[0].value["tiles"]
-        if tile["title"] in {"DAWSON User Guides", "Filing Checklist - Pro se"}
-    ] == ["material_info_symbol.svg", "material_info_symbol.svg"]
+        if tile["title"] in {"Filing Checklist - Pro se"}
+    ] == ["material_info_symbol.svg"]
 
 
 @pytest.mark.django_db
 def test_initializer_defers_when_the_page_has_unpublished_changes():
-    home_page, _, _ = create_page_dependencies()
+    home_page, _, _, _ = create_page_dependencies()
     page = home_page.add_child(
         instance=PetitionerExperiencePage(
             title="How to e-file a Petition",
