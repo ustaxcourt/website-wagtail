@@ -34,7 +34,7 @@ def _convert_stream_json(raw):
     return data if _set_print_button_text(data) else None
 
 
-def migrate_show_info_icon_to_bubble_content(apps, schema_editor):
+def migrate_print_button_text_for_petitioners_timeline_page(apps, schema_editor):
     EnhancedStandardPage = apps.get_model("home", "EnhancedStandardPage")
     Revision = apps.get_model("wagtailcore", "Revision")
 
@@ -49,20 +49,22 @@ def migrate_show_info_icon_to_bubble_content(apps, schema_editor):
             page.save(update_fields=["body"])
             pages += 1
 
-            for revision in Revision.objects.filter(
-                object_id=page.page_ptr_id
-            ).iterator():
-                content = revision.content
-                if not isinstance(content, dict) or "detailed_timeline" not in str(
-                    content.get("body", "")
-                ):
-                    continue
-                data = _convert_stream_json(content["body"])
-                if data is not None:
-                    content["body"] = json.dumps(data)
-                    revision.content = content
-                    revision.save(update_fields=["content"])
-                    revisions += 1
+        for revision in Revision.objects.filter(
+            object_id=str(page.page_ptr_id),
+            base_content_type__app_label="wagtailcore",
+            base_content_type__model="page",
+        ).iterator():
+            content = revision.content
+            if not isinstance(content, dict) or "detailed_timeline" not in str(
+                content.get("body", "")
+            ):
+                continue
+            data = _convert_stream_json(content["body"])
+            if data is not None:
+                content["body"] = json.dumps(data)
+                revision.content = content
+                revision.save(update_fields=["content"])
+                revisions += 1
 
     logger.info(
         "0173: modified %s page(s) and %s revision(s) to update detailed timeline's print button text.",
@@ -79,7 +81,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            migrate_show_info_icon_to_bubble_content,
+            migrate_print_button_text_for_petitioners_timeline_page,
             migrations.RunPython.noop,
         ),
     ]

@@ -19,7 +19,7 @@
             </button>
             <button type="button"
                     class="usa-button usa-button--outline detailed-timeline-control-button detailed-timeline-print-button"
-                    {% if not page.navigation_ribbon %}data-print-guide="true"{% endif %}>
+                    {% if page.template == "home/petitioner_experience_page.html" and not page.navigation_ribbon %}data-print-guide="true"{% endif %}>
                 <span class="detailed-timeline-print-button-icon" aria-hidden="true"></span>
                 {{ block.value.print_button_text }}
             </button>

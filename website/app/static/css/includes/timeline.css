@@ -141,6 +141,7 @@
     border: none;
     font: inherit;
     font-size: 20px;
+    font-weight: 600;
     cursor: pointer;
     width: 100%;
     text-align: left;
@@ -448,6 +449,7 @@
 
 .enhanced-page .detailed-timeline-controls .detailed-timeline-control-button {
     display: inline-flex;
+    margin-bottom: 0px;
 }
 
 .detailed-timeline-print-button-icon,
@@ -722,5 +724,9 @@
 
     .detailed-timeline-print-host .detailed-timeline-accordion-header {
         break-after: avoid;
+    }
+
+    .detailed-timeline-print-host .detailed-timeline-title-block + * {
+        margin-top: 16px;
     }
 }
