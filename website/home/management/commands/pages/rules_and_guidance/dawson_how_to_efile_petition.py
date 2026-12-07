@@ -43,28 +43,34 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
 
     RESOURCE_CARDS = [
         (
+            "DAWSON",
+            "DAWSON_icon.svg",
+            "external_url",
+            get_environment_specific_dawson_url(),
+        ),
+        (
+            "DAWSON Help",
+            "DAWSON_icon.svg",
+            "page",
+            "dawson",
+        ),
+        (
             "DAWSON Self-Represented (Pro se) Electronic Filing Instructions",
             "PDF_icon.svg",
             "document",
             "DAWSON_Petitioner_Training_Guide.pdf",
         ),
         (
-            "DAWSON Public Training Guide",
+            "DAWSON Practitioner Electronic Filing Instructions",
             "PDF_icon.svg",
             "document",
-            "DAWSON_Public_Training_Guide.pdf",
+            "DAWSON_Practitioner_Training_Guide.pdf",
         ),
         (
             "DAWSON Training Video: Petitioners",
             "videocam-icon.svg",
             "document",
             "petitioners-how-to-efile-a-petition-in-dawson.mp4",
-        ),
-        (
-            "DAWSON User Guides",
-            "material_info_symbol.svg",
-            "page",
-            "dawson-user-guides",
         ),
         (
             "Filing Checklist - Pro se",
@@ -96,6 +102,9 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                     getattr(settings, "BASE_URL", ""),
                     self.get_document_url(target),
                 )
+            elif target_type == "external_url":
+                link_type = "external_url"
+                link_value = target
             else:
                 target_page = Page.objects.filter(slug=target).first()
                 if target_page is None:
