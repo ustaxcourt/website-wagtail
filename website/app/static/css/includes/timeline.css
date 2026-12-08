@@ -53,6 +53,10 @@
     position: relative;
 }
 
+.detailed-timeline-phase:last-child {
+    margin-bottom: 0;
+}
+
 .detailed-timeline-accordion-block {
     word-wrap: break-word;
     border: 1px solid var(--theme-color-base-lighter);

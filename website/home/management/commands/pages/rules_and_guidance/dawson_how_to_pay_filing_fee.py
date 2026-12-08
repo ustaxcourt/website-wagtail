@@ -27,7 +27,9 @@ CLERK_ADDRESS = (
 class DawsonHowToPayFilingFee(PageInitializer):
     SLUG = "dawson-how-to-pay-filing-fee"
     TITLE = "How to pay the filing fee"
-    SCRIPT_NAME = "WAG-1442: Populate How to pay the filing fee guide"
+    SCRIPT_NAME = (
+        "WAG-1442: Populate How to pay the filing fee guide (with correct bubbles)"
+    )
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
     OPEN_IN_NEW_ICON_FILENAME = "open_in_new.svg"
@@ -214,9 +216,12 @@ class DawsonHowToPayFilingFee(PageInitializer):
                 self._phase(
                     "How to Pay the Filing Fee by Mail, or in Person",
                     by_mail,
+                ),
+                self._phase(
+                    "Other Filing Fee Options",
+                    other_options,
                     bubble_content="info",
                 ),
-                self._phase("Other Filing Fee Options", other_options),
             ],
         }
 

@@ -473,7 +473,7 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left .tile-content {
     display: grid !important;
     grid-template-columns: 32px 1fr;
-    column-gap: 8px;
+    column-gap: 12px;
     row-gap: 0;
     align-items: center;
     text-align: left !important;
