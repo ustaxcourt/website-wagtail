@@ -36,10 +36,11 @@ def create_new_tags(apps, schema_editor):
 def replace_existing_tags(apps, schema_editor):
     FAQFilterTag = apps.get_model("home", "FAQFilterTag")
     for old_name, new_slug, new_name in REPLACE_TAGS:
-        filtertag = FAQFilterTag.objects.filter(name=old_name).first()
-        filtertag.slug = new_slug
-        filtertag.name = new_name
-        filtertag.save()
+        filtertag_list = FAQFilterTag.objects.filter(name=old_name)
+        if filtertag_list is not None:
+            filtertag = filtertag_list.first()
+            filtertag.name = new_name
+            filtertag.save()
 
 
 class Migration(migrations.Migration):
