@@ -144,6 +144,12 @@ describe("DAWSON How to pay the filing fee guide", () => {
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden").should(
             "not.exist",
         );
+        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content img").each(
+            ($img) => {
+                const isLast = $img[0].nextElementSibling === null;
+                expect($img.css("margin-bottom")).to.equal(isLast ? "16px" : "24px");
+            },
+        );
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 
