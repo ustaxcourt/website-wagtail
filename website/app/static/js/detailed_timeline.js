@@ -116,9 +116,9 @@
         let titleText = printTitle;
 
         if (isPetitionGuide) {
-            const pageTitle = printRoot.closest(".dawson-efile-guide")
-                .querySelector('[data-testid="page-title"]');
-            titleText = pageTitle.textContent.trim();
+            const pageRoot = printRoot.closest(".enhanced-page") || document;
+            const pageTitle = pageRoot.querySelector('[data-testid="page-title"]');
+            titleText = pageTitle ? pageTitle.textContent.trim() : printTitle;
         }
 
         if (
