@@ -18,6 +18,7 @@ class PetitionerExperienceTestForm(PetitionerExperiencePage.base_form_class):
         fields = ("slug", "navigation_ribbon")
 
 
+@pytest.mark.django_db
 def test_floating_definitions_button_is_on_by_default():
     page = PetitionerExperiencePage(title="Test", slug="test")
 

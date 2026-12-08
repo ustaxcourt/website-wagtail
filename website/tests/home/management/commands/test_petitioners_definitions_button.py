@@ -62,6 +62,41 @@ class TestPetitionersDefinitionsButtonUpdater(TestCase):
             page = PetitionerExperiencePage.objects.get(slug=slug)
             self.assertFalse(page.show_floating_definitions_button)
 
+    def test_run_skips_without_recording_when_a_page_has_unpublished_changes(self):
+        page = PetitionerExperiencePage.objects.get(slug="petitioners-help")
+        page.title = "Draft title"
+        page.save_revision()
+
+        PetitionersDefinitionsButtonUpdater().run()
+
+        self.assertFalse(
+            ExecuteScript.objects.filter(
+                command_name=PetitionersDefinitionsButtonUpdater.COMMAND_NAME
+            ).exists()
+        )
+        for slug in PetitionersDefinitionsButtonUpdater.PAGE_SLUGS:
+            page = PetitionerExperiencePage.objects.get(slug=slug)
+            self.assertFalse(page.show_floating_definitions_button)
+
+    def test_run_retries_after_a_failed_run(self):
+        ExecuteScript.create_script(
+            PetitionersDefinitionsButtonUpdater.COMMAND_NAME,
+            execution_status="FAILURE",
+            execution_log="boom",
+        )
+
+        PetitionersDefinitionsButtonUpdater().run()
+
+        self.assertTrue(
+            ExecuteScript.objects.filter(
+                command_name=PetitionersDefinitionsButtonUpdater.COMMAND_NAME,
+                execution_status="SUCCESS",
+            ).exists()
+        )
+        for slug in PetitionersDefinitionsButtonUpdater.PAGE_SLUGS:
+            page = PetitionerExperiencePage.objects.get(slug=slug)
+            self.assertTrue(page.show_floating_definitions_button)
+
     def test_update_does_not_create_new_revisions_when_all_buttons_are_on(self):
         for page in self.pages.values():
             page.show_floating_definitions_button = True

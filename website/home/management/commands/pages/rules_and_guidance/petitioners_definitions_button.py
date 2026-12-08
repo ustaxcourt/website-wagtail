@@ -36,6 +36,16 @@ class PetitionersDefinitionsButtonUpdater:
             )
             return None
 
+        if any(
+            page.has_unpublished_changes and not page.show_floating_definitions_button
+            for page in pages.values()
+        ):
+            logger.warning(
+                "Petitioners guidance pages have unpublished changes; "
+                "skipping Definitions button update."
+            )
+            return None
+
         updated_slugs = []
         for slug in self.PAGE_SLUGS:
             page = pages[slug]
@@ -56,7 +66,11 @@ class PetitionersDefinitionsButtonUpdater:
         return message
 
     def run(self):
-        if ExecuteScript.command_exists(self.COMMAND_NAME):
+        if ExecuteScript.objects.filter(
+            command_name=self.COMMAND_NAME,
+            execution_type="ONETIME",
+            execution_status="SUCCESS",
+        ).exists():
             logger.info("Script '%s' already exists. Skipping.", self.COMMAND_NAME)
             return 0
 
