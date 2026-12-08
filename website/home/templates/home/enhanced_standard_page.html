@@ -6,6 +6,11 @@
 {% block extra_css %}
 
     <style>
+        .enhanced-page h1[data-testid="page-title"]:has(.page-title-breadcrumb:not(:empty)) {
+            font-size: 16px;
+            line-height: 20px;
+        }
+
         /* Styling for judge button will be moved somewhere else */
         .judge-list {
             display: flex;
