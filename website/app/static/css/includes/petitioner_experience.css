@@ -96,6 +96,10 @@ h2 a {
     grid-row: 2;
 }
 
+.petitioner-page-heading-intro > p:last-child {
+    margin-block-end: 0px;
+}
+
 .petitioner-page-heading.no-logo .petitioner-page-heading-title,
 .petitioner-page-heading.no-logo .petitioner-page-heading-intro {
     grid-column: 1;
