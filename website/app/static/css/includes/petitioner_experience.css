@@ -507,11 +507,13 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 }
 
 /* Space below screenshots so the text or image that follows isn't flush against them. */
-.dawson-efile-guide .detailed-timeline-accordion-content img {
+.dawson-efile-guide .detailed-timeline-accordion-content img,
+.dawson-guide-print-host .detailed-timeline-accordion-content img {
     margin-bottom: 24px;
 }
 
-.dawson-efile-guide .detailed-timeline-accordion-content > img:last-child {
+.dawson-efile-guide .detailed-timeline-accordion-content > img:last-child,
+.dawson-guide-print-host .detailed-timeline-accordion-content > img:last-child {
     /* Matches the space below a phase that ends in text. */
     margin-bottom: 16px;
 }
