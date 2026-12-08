@@ -21,7 +21,7 @@ RESTORE_BODY_COMMAND_NAME = (
 )
 PDF_ICON_FILENAME = "PDF_icon.svg"
 
-# (title, link) for the Resources column, in display order.
+# (title, link) for the Resources column, in display order
 troubleshoot_file_uploads_resources = [
     (
         "Adobe Convert files to PDFs User Guide",
