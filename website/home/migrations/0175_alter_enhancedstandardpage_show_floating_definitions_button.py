@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("home", "0173_update_petitioner_timeline_print_button_text"),
+        ("home", "0174_alter_enhancedstandardpage_body_and_more"),
     ]
 
     operations = [
