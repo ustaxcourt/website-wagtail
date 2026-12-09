@@ -242,8 +242,10 @@ def purge_cache_for_snippet_related_pages(request, instance):
     snippet_type = type(instance).__name__.lower()
 
     path_map = {
-        # Pages are only cached for 5 minutes, so alias edits skip the purge
-        "anchoralias": [],
+        # Fragment redirects only change their own interstitial (an old path that
+        # otherwise 404s), which is cached for 5 minutes, so edits skip the purge
+        # rather than fall back to purging every page.
+        "fragmentredirect": [],
         "commontext": ["/"],
         "fancycard": ["/"],
         "judgecollection": ["/home/judges/"],

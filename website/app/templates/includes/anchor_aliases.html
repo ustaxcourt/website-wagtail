@@ -1,9 +1,0 @@
-{% load static %}
-{% comment %}
-Old -> new anchor names for this page (AnchorAlias snippets). js/anchor_aliases.js
-swaps the URL's #fragment to the new name when the old one isn't on the page.
-{% endcomment %}
-{% if aliases %}
-    {{ aliases|json_script:"anchor-aliases" }}
-    <script defer src="{% static 'js/anchor_aliases.js' %}"></script>
-{% endif %}

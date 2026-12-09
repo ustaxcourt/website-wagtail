@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% comment %}
+Interstitial for a FragmentRedirect (home/models/snippets/fragment_redirect.py),
+served by home.middleware.FragmentRedirectMiddleware at an old path that would
+otherwise 404. The script runs in <head>, before the page draws: it reads the
+URL's #fragment (which never reaches the server) and replaces the location with
+that fragment's target, or the fallback. Without JavaScript, the <noscript>
+refresh goes to the fallback.
+{% endcomment %}
+{% block title %}This page has moved{% endblock %}
+{% block extra_css %}
+    <meta name="robots" content="noindex">
+    {% if fallback_url %}
+        <link rel="canonical" href="{{ fallback_absolute_url }}">
+        <noscript>
+            <meta http-equiv="refresh" content="0;url={{ fallback_url }}">
+        </noscript>
+    {% endif %}
+    {{ redirect_data|json_script:"fragment-redirect" }}
+    <script>
+        (function () {
+            var data;
+            try {
+                data = JSON.parse(document.getElementById('fragment-redirect').textContent);
+            } catch (e) {
+                return;
+            }
+            var fragment = '';
+            try {
+                fragment = decodeURIComponent(window.location.hash.slice(1));
+            } catch (e) {
+                // Malformed fragment: treat it as unknown and use the fallback.
+            }
+            var rules = data.rules || {};
+            var target = Object.prototype.hasOwnProperty.call(rules, fragment) ? rules[fragment] : data.fallback;
+            // replace() so Back skips this page instead of bouncing forward again.
+            if (target) window.location.replace(target);
+        })();
+    </script>
+{% endblock %}
+{% block content %}
+    <div class="grid-container">
+        <div class="content">
+            <h1>This page has moved</h1>
+            {% if fallback_url %}
+                <p>
+                    You should be taken to the new page automatically. If not, <a href="{{ fallback_url }}">go to {{ fallback_title }}</a>.
+                </p>
+            {% else %}
+                <p>
+                    This page is no longer available. <a href="/">Go to the home page</a>.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
