@@ -162,19 +162,19 @@ class TestPurgeCacheForSnippetRelatedPages:
                 purge_cache_for_snippet_related_pages(request, instance)
                 mock_purge.assert_called_once()
 
-    def test_anchor_alias_edit_does_not_purge(self):
-        """Anchor aliases skip the purge (which would otherwise fall back to a
-        full-site '/*' purge); cached pages pick them up within 5 minutes."""
+    def test_fragment_redirect_edit_does_not_purge(self):
+        """Fragment redirects skip the purge (which would otherwise fall back to a
+        full-site '/*' purge); their cached interstitial expires within 5 minutes."""
         from home.wagtail_hooks import purge_cache_for_snippet_related_pages
 
         request = MagicMock()
 
-        class AnchorAlias:
+        class FragmentRedirect:
             pass
 
         with patch("home.wagtail_hooks.purge_cloudflare_root") as mock_purge_root:
             with patch("home.wagtail_hooks.purge_pages_from_cache") as mock_purge:
-                purge_cache_for_snippet_related_pages(request, AnchorAlias())
+                purge_cache_for_snippet_related_pages(request, FragmentRedirect())
         mock_purge_root.assert_not_called()
         mock_purge.assert_not_called()
 
