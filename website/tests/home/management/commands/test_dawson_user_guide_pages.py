@@ -45,7 +45,7 @@ DAWSON_PAGES = [
     (
         DawsonHowToPayFilingFee,
         "dawson-how-to-pay-filing-fee",
-        "WAG-1442: Populate How to pay the filing fee guide",
+        "WAG-1442: Populate How to pay the filing fee guide (with correct bubbles)",
     ),
     (
         DawsonTroubleshootFileUploads,
@@ -55,12 +55,12 @@ DAWSON_PAGES = [
     (
         DawsonHowToSearchForACase,
         "dawson-how-to-search-for-a-case",
-        "WAG-1444: Populate How to search for a case guide",
+        "WAG-1444: Populate How to search for a case guide with updated DAWSON icon",
     ),
     (
         DawsonHowToSearchForAnOrder,
         "dawson-how-to-search-for-an-order",
-        "WAG-1445: Populate How to search for an order guide",
+        "WAG-1445: Populate How to search for an order guide with updated DAWSON icon",
     ),
     (
         DawsonHowToSearchForAnOpinion,

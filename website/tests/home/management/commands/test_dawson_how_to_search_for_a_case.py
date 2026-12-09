@@ -123,7 +123,7 @@ def test_run_adds_a_single_dawson_resource_card(user_guides_page):
 
     assert len(tiles) == 1
     assert tiles[0]["title"] == "DAWSON"
-    assert tiles[0]["icon"]["svg_file"].title == "DAWSON_logo.svg"
+    assert tiles[0]["icon"]["svg_file"].title == "DAWSON_icon.svg"
     assert len(tiles[0]["link"]) == 1
     assert tiles[0]["link"][0].block_type == "external_url"
     # Local/dev/sandbox are all non-production, so they use the dev DAWSON.

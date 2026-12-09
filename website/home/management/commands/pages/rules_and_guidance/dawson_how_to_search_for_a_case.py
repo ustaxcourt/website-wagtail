@@ -14,10 +14,12 @@ logger = logging.getLogger(__name__)
 class DawsonHowToSearchForACase(PageInitializer):
     SLUG = "dawson-how-to-search-for-a-case"
     TITLE = "How to search for a case"
-    SCRIPT_NAME = "WAG-1444: Populate How to search for a case guide"
+    SCRIPT_NAME = (
+        "WAG-1444: Populate How to search for a case guide with updated DAWSON icon"
+    )
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    LOGO_FILENAME = "DAWSON_logo.svg"
+    LOGO_FILENAME = "DAWSON_icon.svg"
     SCREENSHOT_FILENAME = "dawson_search_for_a_case_homepage.png"
     SCREENSHOT_TITLE = "image of the DAWSON homepage Case search tab"
     SCREENSHOT_ALT = (

@@ -14,10 +14,12 @@ logger = logging.getLogger(__name__)
 class DawsonHowToSearchForAnOrder(PageInitializer):
     SLUG = "dawson-how-to-search-for-an-order"
     TITLE = "How to search for an order"
-    SCRIPT_NAME = "WAG-1445: Populate How to search for an order guide"
+    SCRIPT_NAME = (
+        "WAG-1445: Populate How to search for an order guide with updated DAWSON icon"
+    )
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    LOGO_FILENAME = "DAWSON_logo.svg"
+    LOGO_FILENAME = "DAWSON_icon.svg"
     SCALES_ICON_FILENAME = "scales_icon.svg"
 
     # (key, filename in management/images/dawson, image title, alt text)
