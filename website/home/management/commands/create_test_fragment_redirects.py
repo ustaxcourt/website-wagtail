@@ -2,8 +2,8 @@
 TEMPORARY: create fragment redirects for the old DAWSON FAQ pages, for testing.
 
 The rules come from the product owner's suggested mappings for the petitioner
-experience. Only entries whose destination is a page on this site are created;
-external URLs, documents and "No redirect" entries are listed as skipped and fall
+experience. Entries whose destination is a page on this site or an external URL
+are created; documents and "No redirect" entries are listed as skipped and fall
 through to the fallback. Fallbacks are placeholders (/dawson) until the product
 owner picks one per page.
 
@@ -26,7 +26,8 @@ from home.models.snippets.fragment_redirect import ANCHOR_MISSING
 NOTE = "TEMPORARY test data from the suggested DAWSON FAQ mappings"
 PLACEHOLDER_FALLBACK = "/dawson"
 
-# (old path, [(fragment, target path, target anchor)], [(fragment, why skipped)])
+# (old path, [(fragment, target path or external URL, target anchor)],
+#  [(fragment, why skipped)])
 REDIRECTS = [
     (
         "/dawson-faqs-basics",
@@ -35,10 +36,11 @@ REDIRECTS = [
             ("FAQS2", "/release-notes", ""),
             ("FAQS3", "/court-fees", ""),
             ("FAQS4", "/dawson", ""),
+            ("FAQS5", "https://status.ustaxcourt.gov", ""),
             ("FAQS6", "/dawson", ""),
             ("FAQS7", "/dawson", ""),
         ],
-        [("FAQS5", "external: https://status.ustaxcourt.gov")],
+        [],
     ),
     (
         "/dawson-faqs-account-management",
@@ -46,12 +48,12 @@ REDIRECTS = [
             ("FAQS1", "/dawson", ""),
             ("FAQS2", "/dawson", ""),
             ("FAQS3", "/dawson", ""),
+            ("FAQS6", "https://app.dawson.ustaxcourt.gov/forgot-password", ""),
             ("FAQS7", "/dawson-how-to-update-contact-info", ""),
         ],
         [
             ("FAQS4", "No redirect"),
             ("FAQS5", "No redirect"),
-            ("FAQS6", "external: https://app.dawson.ustaxcourt.gov/forgot-password"),
             ("FAQS8", "No redirect"),
             ("FAQS9", "No redirect"),
         ],
@@ -82,13 +84,11 @@ REDIRECTS = [
         "/dawson-faqs-searches-public-access",
         [
             ("START1", "/dawson-user-guides", ""),
+            ("START2", "https://dawson.ustaxcourt.gov/todays-opinions", ""),
+            ("START3", "https://dawson.ustaxcourt.gov/todays-orders", ""),
             ("START5", "/petitioners-help", "FAQ58"),
         ],
-        [
-            ("START2", "external: https://dawson.ustaxcourt.gov/todays-opinions"),
-            ("START3", "external: https://dawson.ustaxcourt.gov/todays-orders"),
-            ("START4", "No redirect"),
-        ],
+        [("START4", "No redirect")],
     ),
 ]
 
@@ -147,6 +147,17 @@ class Command(BaseCommand):
             self.style.MIGRATE_HEADING(f"{old_path} (fallback {PLACEHOLDER_FALLBACK})")
         )
         for order, (fragment, target_path, anchor) in enumerate(rules):
+            if target_path.startswith(("http://", "https://")):
+                rule = FragmentRedirectRule(
+                    redirect=redirect,
+                    fragment=fragment,
+                    external_url=target_path,
+                    sort_order=order,
+                )
+                rule.full_clean()
+                rule.save()
+                self.stdout.write(f"  #{fragment} -> {target_path}")
+                continue
             target_page = page_at(target_path)
             if target_page is None:
                 self.stdout.write(
@@ -209,7 +220,7 @@ class Command(BaseCommand):
             "/dawson-faqs-basics/#FAQS2",
             "/dawson-faqs-case-management/#FAQS1",
             "/dawson-faqs-case-management/#FAQS6",
-            "/dawson-faqs-searches-public-access/#START2",
+            "/dawson-faqs-searches-public-access/#START3",
             "/dawson-faqs-training-and-support/",
         ):
             self.stdout.write(f"  {url}")
