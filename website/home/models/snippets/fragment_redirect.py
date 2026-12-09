@@ -8,8 +8,8 @@ the same place.
 Instead, when ``/old-path`` would otherwise 404, FragmentRedirectMiddleware
 serves a small interstitial page there (templates/fragment_redirect.html). Its
 script reads the fragment in the browser and replaces the location with the
-matching rule's target, or with the fallback when the fragment is empty or
-unknown. Without JavaScript, a <noscript> meta refresh sends visitors to the
+matching rule's target (a page on this site, or any external URL), or with
+the fallback when the fragment is empty or unknown. Without JavaScript, a <noscript> meta refresh sends visitors to the
 fallback.
 
 Redirects are kept in one central list (a snippet) rather than on pages, so
@@ -19,6 +19,7 @@ they're easy to review and delete once old links no longer matter.
 from urllib.parse import urlparse
 
 from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import models
 from modelcluster.fields import ParentalKey
 from modelcluster.models import ClusterableModel
@@ -214,9 +215,10 @@ class FragmentRedirect(ClusterableModel):
             "Fallback", self.fallback_page, self.fallback_anchor
         )
         for rule in self.rules.all():
-            problems += _target_problems(
-                f"#{rule.fragment}", rule.target_page, rule.target_anchor
-            )
+            if not rule.external_url:
+                problems += _target_problems(
+                    f"#{rule.fragment}", rule.target_page, rule.target_anchor
+                )
         return problems
 
     # List view columns
@@ -252,9 +254,11 @@ class FragmentRedirectRule(Orderable):
     target_page = models.ForeignKey(
         "wagtailcore.Page",
         null=True,
+        blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
-        help_text="Where to send links with this fragment.",
+        help_text="Where to send links with this fragment. Choose a page, or enter "
+        "an external URL below.",
     )
     target_anchor = models.CharField(
         max_length=255,
@@ -262,11 +266,20 @@ class FragmentRedirectRule(Orderable):
         help_text='Optional. An anchor on the target page, without the "#". '
         "FAQ questions open automatically.",
     )
+    external_url = models.URLField(
+        max_length=500,
+        blank=True,
+        validators=[URLValidator(schemes=["http", "https"])],
+        verbose_name="External URL",
+        help_text="Or send links with this fragment to another site, e.g. "
+        "https://dawson.ustaxcourt.gov/todays-orders. Leave the page blank.",
+    )
 
     panels = [
         FieldPanel("fragment"),
         FieldPanel("target_page"),
         FieldPanel("target_anchor"),
+        FieldPanel("external_url"),
     ]
 
     class Meta(Orderable.Meta):
@@ -291,13 +304,31 @@ class FragmentRedirectRule(Orderable):
         errors = {}
         if INVALID_ANCHOR_CHARS.search(self.fragment):
             errors["fragment"] = ValidationError(_INVALID_ANCHOR_MESSAGE)
-        errors.update(
-            _validate_anchor(self.target_page, self.target_anchor, "target_anchor")
-        )
+        if self.external_url:
+            if self.target_page_id:
+                errors["external_url"] = ValidationError(
+                    "Choose a page or enter an external URL, not both."
+                )
+            elif self.target_anchor:
+                errors["target_anchor"] = ValidationError(
+                    "Anchors only apply to pages. For an external URL, put the "
+                    '"#..." at the end of the URL.'
+                )
+        elif not self.target_page_id:
+            errors["target_page"] = ValidationError(
+                "Choose a page or enter an external URL."
+            )
+        else:
+            errors.update(
+                _validate_anchor(self.target_page, self.target_anchor, "target_anchor")
+            )
         if errors:
             raise ValidationError(errors)
 
     def target_url(self, request=None):
+        """The external URL if set, otherwise the target page's URL and anchor."""
+        if self.external_url:
+            return self.external_url
         return _page_url(self.target_page, self.target_anchor, request)
 
 

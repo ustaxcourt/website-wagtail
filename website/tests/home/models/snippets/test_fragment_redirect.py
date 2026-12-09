@@ -50,16 +50,24 @@ def make_page(parent, slug, anchors=()):
     return page
 
 
+TODAYS_ORDERS = "https://dawson.ustaxcourt.gov/todays-orders"
+
+
 def make_redirect(fallback, old_path="/old-faqs", rules=(), **kwargs):
-    """A saved redirect; ``rules`` are (fragment, target page, target anchor)."""
+    """
+    A saved redirect; ``rules`` are (fragment, target, target anchor), where the
+    target is a page or an external URL string.
+    """
     redirect = FragmentRedirect(old_path=old_path, fallback_page=fallback, **kwargs)
     redirect.full_clean()
     redirect.save()
-    for order, (fragment, page, anchor) in enumerate(rules):
+    for order, (fragment, target, anchor) in enumerate(rules):
+        external = isinstance(target, str)
         rule = FragmentRedirectRule(
             redirect=redirect,
             fragment=fragment,
-            target_page=page,
+            target_page=None if external else target,
+            external_url=target if external else "",
             target_anchor=anchor,
             sort_order=order,
         )
@@ -147,11 +155,60 @@ class TestFragmentRedirectRuleValidation:
             rule.full_clean()
         assert "fragment" in exc.value.message_dict
 
-    def test_target_page_is_required(self, home):
+    def test_page_or_external_url_is_required(self, home):
         rule = FragmentRedirectRule(redirect=make_redirect(home), fragment="FAQS1")
         with pytest.raises(ValidationError) as exc:
             rule.full_clean()
-        assert "target_page" in exc.value.message_dict
+        assert exc.value.message_dict["target_page"] == [
+            "Choose a page or enter an external URL."
+        ]
+
+    def test_external_url_rule_saves_without_a_page(self, home):
+        redirect = make_redirect(home, rules=[("START3", TODAYS_ORDERS, "")])
+        rule = redirect.rules.get()
+        assert (rule.target_page, rule.external_url) == (None, TODAYS_ORDERS)
+        assert rule.target_url() == TODAYS_ORDERS
+
+    def test_page_and_external_url_together_are_rejected(self, home):
+        rule = FragmentRedirectRule(
+            redirect=make_redirect(home),
+            fragment="START3",
+            target_page=home,
+            external_url=TODAYS_ORDERS,
+        )
+        with pytest.raises(ValidationError) as exc:
+            rule.full_clean()
+        assert "not both" in exc.value.message_dict["external_url"][0]
+
+    def test_anchor_with_external_url_is_rejected(self, home):
+        """The anchor field is for page anchors; external URLs carry their own."""
+        rule = FragmentRedirectRule(
+            redirect=make_redirect(home),
+            fragment="START3",
+            external_url=TODAYS_ORDERS,
+            target_anchor="top",
+        )
+        with pytest.raises(ValidationError) as exc:
+            rule.full_clean()
+        assert "end of the URL" in exc.value.message_dict["target_anchor"][0]
+
+    def test_external_url_with_its_own_fragment_is_allowed(self, home):
+        url = "https://status.ustaxcourt.gov/#incidents"
+        redirect = make_redirect(home, rules=[("FAQS5", url, "")])
+        assert redirect.rule_urls() == {"FAQS5": url}
+
+    @pytest.mark.parametrize(
+        "url",
+        ["javascript:alert(1)", "ftp://example.gov/file", "dawson.ustaxcourt.gov"],
+    )
+    def test_external_url_must_be_http_or_https(self, home, url):
+        """The interstitial's script navigates to this URL, so no javascript: etc."""
+        rule = FragmentRedirectRule(
+            redirect=make_redirect(home), fragment="START3", external_url=url
+        )
+        with pytest.raises(ValidationError) as exc:
+            rule.full_clean()
+        assert "external_url" in exc.value.message_dict
 
     def test_target_anchor_missing_from_page_is_rejected(self, home):
         """Flagged with a code so the test command can create it anyway."""
@@ -187,23 +244,30 @@ class TestUrlsAndProblems:
         help_page = make_page(home, "help", anchors=("FAQ2",))
         redirect = make_redirect(
             dawson,
-            rules=[("FAQS1", help_page, "FAQ2"), ("FAQS2", dawson, "")],
+            rules=[
+                ("FAQS1", help_page, "FAQ2"),
+                ("FAQS2", dawson, ""),
+                ("START3", TODAYS_ORDERS, ""),
+            ],
         )
         assert redirect.fallback_url() == "/dawson/"
         assert redirect.rule_urls() == {
             "FAQS1": "/help/#FAQ2",
             "FAQS2": "/dawson/",
+            "START3": TODAYS_ORDERS,
         }
 
     def test_deleting_pages_keeps_the_redirect_and_reports_problems(self, home):
         dawson = make_page(home, "dawson")
         help_page = make_page(home, "help")
-        redirect = make_redirect(dawson, rules=[("FAQS1", help_page, "")])
+        redirect = make_redirect(
+            dawson, rules=[("FAQS1", help_page, ""), ("START3", TODAYS_ORDERS, "")]
+        )
         dawson.delete()
         help_page.delete()
         redirect = FragmentRedirect.objects.get(pk=redirect.pk)
         assert redirect.fallback_url() is None
-        assert redirect.rule_urls() == {}
+        assert redirect.rule_urls() == {"START3": TODAYS_ORDERS}
         assert redirect.problems() == [
             "Fallback: page was deleted",
             "#FAQS1: page was deleted",
@@ -244,7 +308,7 @@ class TestMiddleware:
         return make_redirect(
             dawson,
             old_path="/dawson-faqs-case-management",
-            rules=[("FAQS1", help_page, "FAQ2")],
+            rules=[("FAQS1", help_page, "FAQ2"), ("START3", TODAYS_ORDERS, "")],
         )
 
     def test_old_path_serves_the_interstitial(self, client, redirect):
@@ -260,7 +324,7 @@ class TestMiddleware:
         ).group(1)
         assert json.loads(data) == {
             "fallback": "/dawson/",
-            "rules": {"FAQS1": "/help/#FAQ2"},
+            "rules": {"FAQS1": "/help/#FAQ2", "START3": TODAYS_ORDERS},
         }
 
     @pytest.mark.parametrize(
@@ -325,6 +389,7 @@ class TestAdminViews:
                     f"rules-{i}-fragment": fragment,
                     f"rules-{i}-target_page": home.pk,
                     f"rules-{i}-target_anchor": "",
+                    f"rules-{i}-external_url": "",
                     f"rules-{i}-ORDER": str(i + 1),
                 }
             )
@@ -351,3 +416,13 @@ class TestAdminViews:
         assert response.status_code == 200
         assert "Another rule already uses this fragment." in response.content.decode()
         assert not FragmentRedirect.objects.exists()
+
+    def test_add_view_saves_rule_with_external_url(self, admin, home):
+        data = self.add_form_data(home, ["START3"])
+        data.update({"rules-0-target_page": "", "rules-0-external_url": TODAYS_ORDERS})
+        response = admin.post(
+            reverse("wagtailsnippets_home_fragmentredirect:add"), data
+        )
+        assert response.status_code == 302
+        rule = FragmentRedirectRule.objects.get()
+        assert (rule.target_page, rule.external_url) == (None, TODAYS_ORDERS)
