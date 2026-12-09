@@ -2,8 +2,8 @@ import { checkA11y } from "../../support/commands";
 
 const PHASES: [string, "number" | "info"][] = [
         ["How to Pay the Filing Fee Online", "number"],
-        ["How to Pay the Filing Fee by Mail, or in Person", "info"],
-        ["Other Filing Fee Options", "number"],
+        ["How to Pay the Filing Fee by Mail, or in Person", "number"],
+        ["Other Filing Fee Options", "info"],
 ];
 
 // [phase index, text that must appear in that phase], taken from the Figma mockup.
@@ -133,7 +133,7 @@ describe("DAWSON How to pay the filing fee guide", () => {
             .should(($button) => expect($button.text().trim()).to.equal("Print"))
             .click();
 
-        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h2").should(
+        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h1").should(
             "have.text",
             "How to pay the filing fee",
         );

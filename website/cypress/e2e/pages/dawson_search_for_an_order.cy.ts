@@ -130,7 +130,7 @@ describe("DAWSON How to search for an order guide", () => {
             .should(($button) => expect($button.text().trim()).to.equal("Print"))
             .click();
 
-        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h2").should(
+        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h1").should(
             "have.text",
             "How to search for an order",
         );

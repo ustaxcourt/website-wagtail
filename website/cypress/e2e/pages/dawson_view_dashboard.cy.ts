@@ -129,7 +129,7 @@ describe("DAWSON How to view the DAWSON dashboard guide", () => {
             .should(($button) => expect($button.text().trim()).to.equal("Print"))
             .click();
 
-        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h2").should(
+        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h1").should(
             "have.text",
             "How to view the DAWSON dashboard",
         );
