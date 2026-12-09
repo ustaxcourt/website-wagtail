@@ -405,12 +405,12 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                             faq_url,
                         ),
                         self._faq(
-                            "How do I check the status of my case?",
+                            "How do I check on the status of my case?",
                             "You can check the status of your case through DAWSON, the United States Tax Court's electronic filing and case management system.",
                             faq_url,
                         ),
                         self._faq(
-                            "How do I update my contact information?",
+                            "How do I update my contact information in DAWSON?",
                             "Update your email, mailing address, or phone information through My Account within DAWSON.",
                             faq_url,
                         ),
