@@ -109,7 +109,7 @@ def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placehol
         "PDF_icon.svg",
         "PDF_icon.svg",
         "videocam-icon.svg",
-        "material_info_symbol.svg",
+        "material_info_symbol_fill.svg",
     ]
     assert [
         tile["link"][0].block_type == "external_url" for tile in resource_tiles
@@ -303,7 +303,7 @@ def test_info_icon_update_replaces_existing_resource_card_icons():
         tile["icon"]["svg_file"].title
         for tile in page.resource_cards[0].value["tiles"]
         if tile["title"] in {"Filing Checklist - Pro se"}
-    ] == ["material_info_symbol.svg"]
+    ] == ["material_info_symbol_fill.svg"]
 
 
 @pytest.mark.django_db

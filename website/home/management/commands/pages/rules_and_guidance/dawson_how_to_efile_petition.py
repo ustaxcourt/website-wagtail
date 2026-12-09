@@ -74,7 +74,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
         ),
         (
             "Filing Checklist - Pro se",
-            "material_info_symbol.svg",
+            "material_info_symbol_fill.svg",
             "page",
             "petitioners-prepare-to-file",
         ),
@@ -168,8 +168,8 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
 
         icon = self.load_document_from_documents_dir(
             subdirectory=None,
-            filename="material_info_symbol.svg",
-            title="material_info_symbol.svg",
+            filename="material_info_symbol_fill.svg",
+            title="material_info_symbol_fill.svg",
         )
         resource_cards = page.resource_cards.get_prep_value()
         updated = False
