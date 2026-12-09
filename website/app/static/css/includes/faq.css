@@ -259,11 +259,13 @@
 .faq__answer > ul > li > ul {
     padding-inline-start: 32px;
     list-style-type: circle;
+    margin-top: 16px;
 }
 
 .faq__answer > ul > li > ul > li > ul {
     padding-inline-start: 48px;
     list-style-type: square;
+    margin-top: 16px;
 }
 
 /* Tablet + mobile: answers get more leading. */
