@@ -172,7 +172,7 @@ p:empty {
 .icon-header {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.25rem;
     color: #1B1B1B;
     font-weight: 600;
 }
@@ -185,11 +185,12 @@ p:empty {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    line-height: 24px;
 }
 
 .icon-header__icon i,
 .icon-header__text {
-    line-height: 1;
+    line-height: 24px;
 }
 
 .icon-header__icon i {
@@ -496,11 +497,11 @@ div.get-started-row + p + p {
     display: flex;
     align-items: stretch;
     gap: 48px;
-    margin-top: 1rem;
+    margin-top: 1.5rem;
 }
 
 .info-cards:not(:last-child) {
-    margin-bottom: 34px;
+    margin-bottom: 32px;
 }
 
 .info-cards .info-card {
@@ -601,9 +602,19 @@ div.get-started-row + p + p {
 
 .get-started-row {
     display: flex;
-    align-items: center;
+    align-items: end;
     gap: 8px;
 }
+
+.get-started-row > h2 {
+    margin-block-start: 0px;
+    margin-bottom: 0px;
+}
+
+.get-started-row > span {
+    line-height: 30px;
+}
+
 .get-started-row a{
     text-decoration: underline;
     color: black;
