@@ -139,6 +139,9 @@ describe("DAWSON How to view the DAWSON dashboard guide", () => {
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden").should(
             "not.exist",
         );
+        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content")
+            .first()
+            .should("have.css", "line-height", "24px");
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 

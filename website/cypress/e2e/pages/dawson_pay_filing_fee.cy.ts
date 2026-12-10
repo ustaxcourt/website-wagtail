@@ -143,6 +143,9 @@ describe("DAWSON How to pay the filing fee guide", () => {
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden").should(
             "not.exist",
         );
+        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content")
+            .first()
+            .should("have.css", "line-height", "24px");
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 
