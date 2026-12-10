@@ -48,6 +48,9 @@ from home.management.commands.redirects.petitioners_redirect_initializer import 
 from home.management.commands.pages.rules_and_guidance.sandbox_dawson_guides_fixup import (
     SandboxDawsonGuidesFixup,
 )
+from home.management.commands.pages.rules_and_guidance.sandbox_review_fixes_fixup import (
+    SandboxReviewFixesFixup,
+)
 
 # Ensure Home Page is initialized first
 pages_to_update = (
@@ -78,6 +81,7 @@ pages_to_update = (
         DawsonHowToViewDashboard,
         DawsonUserGuidesPageInitializer,
         SandboxDawsonGuidesFixup,
+        SandboxReviewFixesFixup,
     ]
     + [PetitionersRedirectInitializer]
     + [NavigationRibbonUpdater]
