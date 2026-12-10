@@ -573,6 +573,7 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 
 /* Timeline: body text is 16px (the shared 17px base and the 16.96px button labels are too large). */
 .petitioners-timeline-page .petitioner-page-heading-intro,
+.petitioners-timeline-page .petitioner-page-heading-intro p,
 .petitioners-timeline-page .summary-timeline-phase-content,
 .petitioners-timeline-page .summary-timeline-phase-content b,
 .petitioners-timeline-page .detailed-timeline-control-button,
