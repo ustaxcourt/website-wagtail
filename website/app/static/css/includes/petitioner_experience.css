@@ -789,3 +789,25 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .dawson-efile-guide .detailed-timeline-expand-button-label {
     font-size: 16px;
 }
+
+/* Forms page cards at every width (Figma): 16px between the icon tile and its text, 8px corners
+   (the shared rule rounds them to 16px at tablet and mobile), and a 22px title (16px on mobile). */
+.petitioners-forms-page .info-card .card-header {
+    gap: 16px;
+}
+
+.petitioners-forms-page .info-card {
+    border-radius: 8px;
+}
+
+.petitioners-forms-page .info-card .title {
+    font-size: 22px;
+    line-height: 28px;
+}
+
+@media (max-width: 768px) {
+    .petitioners-forms-page .info-card .title {
+        font-size: 16px;
+        line-height: 25px;
+    }
+}
