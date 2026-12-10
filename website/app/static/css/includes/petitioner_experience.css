@@ -548,3 +548,39 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .dawson-guide-print-host .detailed-timeline-header-text > p + p {
     margin-top: 16px;
 }
+
+/* Stacked cards on the forms page are 24px apart on mobile (the shared rule uses 16px). */
+@media (max-width: 768px) {
+    .petitioners-forms-page .info-cards {
+        gap: 24px;
+    }
+}
+
+/* Forms, Prepare to File and Timeline: 8px between the page title and the intro text (Figma). */
+.petitioners-forms-page .petitioner-page-heading,
+.petitioners-prepare-to-file-page .petitioner-page-heading,
+.petitioners-timeline-page .petitioner-page-heading {
+    row-gap: 8px;
+}
+
+/* Prepare to File: the checklist box is 32px above the "Ready to begin" box (Figma),
+   not the 48px the shared rule leaves. */
+@media (min-width: 1024px) {
+    .petitioners-prepare-to-file-page .side-card-main .printable-section:last-of-type {
+        margin-bottom: 0;
+    }
+}
+
+/* Timeline: body text is 16px (the shared 17px base and the 16.96px button labels are too large). */
+.petitioners-timeline-page .petitioner-page-heading-intro,
+.petitioners-timeline-page .summary-timeline-phase-content,
+.petitioners-timeline-page .summary-timeline-phase-content b,
+.petitioners-timeline-page .detailed-timeline-control-button,
+.petitioners-timeline-page .detailed-timeline-expand-button-label {
+    font-size: 16px;
+}
+
+/* 8px between the timeline heading and the description under it (Figma). */
+.petitioners-timeline-page .detailed-timeline-header-text > p {
+    margin-top: 8px;
+}
