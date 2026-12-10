@@ -113,3 +113,45 @@ class SandboxResetTroubleshootPage(PageInitializer):
             script_entry.execution_log = f"<strong>Error:</strong> {e}"
             script_entry.save()
             raise
+
+
+class SandboxOpinionIntroFixup(PageInitializer):
+    """Splits the opinion guide's intro (one paragraph with line breaks) into paragraphs."""
+
+    SCRIPT_NAME = "SANDBOX: Split opinion guide intro into paragraphs"
+    SLUG = "dawson-how-to-search-for-an-opinion"
+
+    def create(self):
+        page = PetitionerExperiencePage.objects.filter(slug=self.SLUG).first()
+        if page is None:
+            logger.info("- opinion guide not found; nothing to fix.")
+            return
+        body = page.body.get_prep_value()
+        changed = False
+        for block in body:
+            if block["type"] != "detailed_timeline":
+                continue
+            intro = block["value"].get("introduction") or ""
+            if "<br/>" in intro and intro.count("<p") == 1:
+                block["value"]["introduction"] = intro.replace("<br/>", "</p><p>")
+                changed = True
+        if changed:
+            page.body = body
+            page.save_revision().publish()
+            logger.info("- Updated the opinion guide intro.")
+
+    def run(self):
+        if ExecuteScript.command_exists(self.SCRIPT_NAME):
+            return 0
+        script_entry = ExecuteScript.create_script(self.SCRIPT_NAME)
+        try:
+            self.create()
+            script_entry.execution_status = "SUCCESS"
+            script_entry.execution_log = "Opinion guide intro updated."
+            script_entry.save()
+        except Exception as e:
+            logger.error(e)
+            script_entry.execution_status = "FAILURE"
+            script_entry.execution_log = f"<strong>Error:</strong> {e}"
+            script_entry.save()
+            raise

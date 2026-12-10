@@ -49,6 +49,7 @@ from home.management.commands.pages.rules_and_guidance.sandbox_dawson_guides_fix
     SandboxDawsonGuidesFixup,
 )
 from home.management.commands.pages.rules_and_guidance.sandbox_review_fixes_fixup import (
+    SandboxOpinionIntroFixup,
     SandboxResetTroubleshootPage,
     SandboxReviewFixesFixup,
 )
@@ -84,6 +85,7 @@ pages_to_update = (
         DawsonUserGuidesPageInitializer,
         SandboxDawsonGuidesFixup,
         SandboxReviewFixesFixup,
+        SandboxOpinionIntroFixup,
     ]
     + [PetitionersRedirectInitializer]
     + [NavigationRibbonUpdater]
