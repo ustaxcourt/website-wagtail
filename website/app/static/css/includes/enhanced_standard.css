@@ -3,7 +3,7 @@
     overflow-x: auto;
 }
 
-.enhanced-page.grid-container > :not(.heading-wrapper, h1:not(.page-title),h2,h3,h4,h5,h6,hr, .question-answer-block, .petitioner-page-heading, .grid-row, .petitioner-resource-breadcrumb) {
+.enhanced-page.grid-container > :not(.heading-wrapper, h1:not(.page-title),h2,h3,h4,h5,h6,hr, .question-answer-block, .petitioner-page-heading, .grid-row, .petitioner-resource-breadcrumb, .rounded-rectangle) {
     margin-bottom: 32px;
 }
 
@@ -501,7 +501,7 @@ div.get-started-row + p + p {
 }
 
 .info-cards:not(:last-child) {
-    margin-bottom: 32px;
+    margin-bottom: 16px;
 }
 
 .info-cards .info-card {
@@ -656,7 +656,7 @@ div.get-started-row + p + p {
 .info-card .card-header {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 4px;
     position: relative;
 }
 
