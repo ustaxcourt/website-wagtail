@@ -11,6 +11,7 @@ from django.test import TestCase, RequestFactory, override_settings
 from wagtail.models import Locale, Page, Site
 
 from home.models.pages.enhanced_standard import EnhancedStandardPage
+from home.models.pages.petitioner_experience import PetitionerExperiencePage
 
 
 @override_settings(
@@ -164,3 +165,72 @@ class CalloutBlockInCardTilesDefaultContentRenderTest(TestCase):
         rendered = response.render()
         content = rendered.content.decode()
         self.assertIn("Default Content Callout", content)
+
+
+@override_settings(
+    GITHUB_SHA="test1234567",
+    STATICFILES_STORAGE="django.contrib.staticfiles.storage.StaticFilesStorage",
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    },
+)
+class CalloutBlockAnnouncementTest(TestCase):
+    """Petitioner Experience pages announce callouts as notes (like the e-file
+    guide's banner); every other page keeps the focusable region."""
+
+    def setUp(self):
+        self.factory = RequestFactory()
+        Locale.objects.get_or_create(language_code="en")
+        root_page = Page.objects.filter(depth=1).first()
+        if root_page is None:
+            root_page = Page.add_root(title="Root", slug="root")
+        home_page = Page(title="Home", slug="home-callout-announce")
+        root_page.add_child(instance=home_page)
+        Site.objects.get_or_create(
+            hostname="localhost",
+            defaults={"root_page": home_page, "is_default_site": True},
+        )
+        self.home_page = home_page
+        self.body = [
+            {
+                "type": "callout",
+                "value": {
+                    "heading": "Heads Up",
+                    "text": "<p>Testing</p>",
+                    "callout_type": "warning",
+                },
+            }
+        ]
+
+    def _render(self, page):
+        request = self.factory.get(page.url)
+        request.site = Site.objects.get(is_default_site=True)
+        return page.serve(request).render().content.decode()
+
+    def test_petitioner_experience_page_callout_is_a_note_with_type_label(self):
+        page = PetitionerExperiencePage(
+            title="PE Callout", slug="pe-callout", body=self.body
+        )
+        self.home_page.add_child(instance=page)
+
+        content = self._render(page)
+
+        self.assertIn('role="note"', content)
+        self.assertIn('aria-label="warning type banner title reads Heads Up"', content)
+        self.assertIn('<span class="usa-sr-only">Warning</span>', content)
+        self.assertNotIn('role="region" tabindex="0"', content)
+
+    def test_other_pages_keep_the_focusable_region(self):
+        page = EnhancedStandardPage(
+            title="Std Callout", slug="std-callout", body=self.body
+        )
+        self.home_page.add_child(instance=page)
+
+        content = self._render(page)
+
+        self.assertIn('role="region" tabindex="0"', content)
+        self.assertNotIn('role="note"', content)
+        self.assertNotIn('<span class="usa-sr-only">Warning</span>', content)
