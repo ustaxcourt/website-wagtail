@@ -210,8 +210,16 @@
                 printHost.className = "detailed-timeline-print-host";
                 // The print copy lives on <body>, outside the guide page, so mark it
                 // for the guide styles that only apply to these pages.
-                if (printRoot.closest(".dawson-efile-guide")) {
+                const guidePage = printRoot.closest(".dawson-efile-guide");
+                if (guidePage) {
                     printHost.classList.add("dawson-guide-print-host");
+                    // Carry the guide's own page class (e.g. dawson-how-to-search-for-a-case-page)
+                    // so page-specific text styles also apply to the printed copy.
+                    guidePage.classList.forEach(function(className) {
+                        if (className.indexOf("dawson-how-to-") === 0 && className.slice(-5) === "-page") {
+                            printHost.classList.add(className);
+                        }
+                    });
                 }
                 printHost.appendChild(
                     createPrintClone(printRoot, isPetitionGuide, printTitle)

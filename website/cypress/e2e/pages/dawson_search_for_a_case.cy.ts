@@ -137,6 +137,9 @@ describe("DAWSON How to search for a case guide", () => {
                 expect($img.css("margin-bottom")).to.equal("16px");
             },
         );
+        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content")
+            .first()
+            .should("have.css", "line-height", "24px");
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 
