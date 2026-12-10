@@ -30,7 +30,7 @@
 </section>
 {% endwith %}
 <style>
-    .printable-section { margin: 0 0 48px; padding-block: 24px; padding-inline: 24px; display: flex; flex-direction: column; background: #ffffff; border: 1px solid #d9d9d9; border-radius: 2px; }
+    .printable-section { margin: 0 0 48px; padding-block: 24px; padding-inline: 24px; display: flex; flex-direction: column; background: #ffffff; border: 1px solid #d9d9d9; border-radius: 4px; }
     .printable-section__header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
     .printable-section__title { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 1.5rem; }
     .printable-section__title .icon-header__icon { width: 24px; min-width: 24px; height: 24px; }
@@ -41,7 +41,10 @@
     .printable-section .printable-section__button { color: var(--color-primary, #005ea2); }
     @media (max-width: 768px) {
         /* On mobile the Print button sits above the section title. */
-        .printable-section__header { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
+        .printable-section__header { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+        /* Figma: Print is a 32px block (text centered) and the title a 40px block, 4px apart. */
+        .printable-section .printable-section__button { min-height: 32px; padding: 6px 0; }
+        .printable-section__title { padding-block: 6px; }
     }
     .printable-section__button-icon { width: 20px; height: 20px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url({% static "uswds/img/usa-icons/print.svg" %}) center / contain no-repeat; mask: url({% static "uswds/img/usa-icons/print.svg" %}) center / contain no-repeat; }
     .printable-section__intro { margin: 0; font-size: 16px; line-height: 24px; }
