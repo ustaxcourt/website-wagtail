@@ -20,4 +20,12 @@ threads = int(os.getenv("GUNICORN_THREADS", "4"))
 # Load the app once in the master before forking so workers share memory.
 preload_app = True
 
+# Hold idle connections longer than the ALB's 60 s idle timeout so the ALB
+# always closes first. Recommended by gunicorn from behind a load balancer.
+keepalive = 75
+
+# restart workers after handling a certain number of requests to prevent memory leaks
+max_requests = 1000
+max_requests_jitter = 100
+
 timeout = 90
