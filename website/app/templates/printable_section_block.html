@@ -38,6 +38,11 @@
     .printable-section__title .icon-header__icon i::before { width: 20px; height: 20px; line-height: 20px; }
     .printable-section__title .icon-header__text { line-height: 1.2; }
     .printable-section .printable-section__button { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; width: auto; white-space: nowrap; background: none; border: none; padding: 0; color: inherit; font-weight: 700; cursor: pointer; }
+    .printable-section .printable-section__button { color: var(--color-primary, #005ea2); }
+    @media (max-width: 768px) {
+        /* On mobile the Print button sits above the section title. */
+        .printable-section__header { flex-direction: column-reverse; align-items: flex-start; gap: 16px; }
+    }
     .printable-section__button-icon { width: 20px; height: 20px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url({% static "uswds/img/usa-icons/print.svg" %}) center / contain no-repeat; mask: url({% static "uswds/img/usa-icons/print.svg" %}) center / contain no-repeat; }
     .printable-section__intro { margin: 0; font-size: 16px; line-height: 24px; }
     .printable-section__intro > :first-child { margin-top: 16px; }

@@ -536,3 +536,9 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     /* Matches the space below a phase that ends in text. */
     margin-bottom: 16px;
 }
+
+/* Nested bullets in guides are solid like the top-level ones, not the browser's hollow circles. */
+.dawson-efile-guide .detailed-timeline-accordion-content ul ul,
+.dawson-guide-print-host .detailed-timeline-accordion-content ul ul {
+    list-style-type: disc;
+}
