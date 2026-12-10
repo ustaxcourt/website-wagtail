@@ -9,6 +9,11 @@ import json
 import logging
 
 from home.management.commands.pages.page_initializer import PageInitializer
+from home.management.commands.pages.rules_and_guidance.dawson_troubleshoot_file_uploads import (
+    HIDE_TITLE_COMMAND_NAME,
+    PAGE_SLUG as TROUBLESHOOT_SLUG,
+    RESTORE_BODY_COMMAND_NAME,
+)
 from home.models.pages.petitioner_experience import PetitionerExperiencePage
 from home.models.utils.execute_script import ExecuteScript
 
@@ -59,6 +64,48 @@ class SandboxReviewFixesFixup(PageInitializer):
             self.create()
             script_entry.execution_status = "SUCCESS"
             script_entry.execution_log = "Sandbox pages updated."
+            script_entry.save()
+        except Exception as e:
+            logger.error(e)
+            script_entry.execution_status = "FAILURE"
+            script_entry.execution_log = f"<strong>Error:</strong> {e}"
+            script_entry.save()
+            raise
+
+
+class SandboxResetTroubleshootPage(PageInitializer):
+    """Empties an out-of-date troubleshoot guide so its initializer rebuilds it.
+
+    Must run before DawsonTroubleshootFileUploads. The initializer only fills a
+    page whose body is empty and only once per environment, so this clears the
+    body and the two run records for those steps.
+    """
+
+    SCRIPT_NAME = "SANDBOX: Reset troubleshoot file uploads guide for rebuild"
+
+    def create(self):
+        page = PetitionerExperiencePage.objects.filter(slug=TROUBLESHOOT_SLUG).first()
+        if page is None:
+            logger.info("- troubleshoot guide not found; nothing to reset.")
+            return
+        if "Error Message #5" in json.dumps(page.body.get_prep_value()):
+            logger.info("- troubleshoot guide is current; leaving it unchanged.")
+            return
+        page.body = []
+        page.save_revision().publish()
+        ExecuteScript.objects.filter(
+            command_name__in=[RESTORE_BODY_COMMAND_NAME, HIDE_TITLE_COMMAND_NAME]
+        ).delete()
+        logger.info("- troubleshoot guide emptied for rebuild.")
+
+    def run(self):
+        if ExecuteScript.command_exists(self.SCRIPT_NAME):
+            return 0
+        script_entry = ExecuteScript.create_script(self.SCRIPT_NAME)
+        try:
+            self.create()
+            script_entry.execution_status = "SUCCESS"
+            script_entry.execution_log = "Troubleshoot guide reset."
             script_entry.save()
         except Exception as e:
             logger.error(e)
