@@ -238,11 +238,11 @@ class DawsonHowToSearchForAnOpinion(PageInitializer):
             "show_numbers_in_bubbles": True,
             "introduction": (
                 "<p>An opinion is the written determination of a judge on the issues "
-                "tried and submitted to the Court for decision.<br/>"
-                "Each day's Opinions are posted on the United States Tax Court "
+                "tried and submitted to the Court for decision.</p>"
+                "<p>Each day's Opinions are posted on the United States Tax Court "
                 f"website under '<a href=\"{todays_opinions_url}\">Today's "
-                "Opinions</a>' under 'Orders &amp; Opinions'.<br/>"
-                "You can search for opinions by keyword or phrase. You may also "
+                "Opinions</a>' under 'Orders &amp; Opinions'.</p>"
+                "<p>You can search for opinions by keyword or phrase. You may also "
                 "narrow your search results by docket number, case "
                 "title/petitioner's name, judge, date, or opinion type.</p>"
             ),
