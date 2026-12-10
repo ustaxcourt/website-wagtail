@@ -138,8 +138,9 @@
       <span class="callout-icon" aria-hidden="true"></span>
       <div class="callout-content">
         {% if page.uses_note_callouts %}<span class="usa-sr-only">{{ data.callout_type|capfirst }}</span>{% endif %}
-        <h3 id="callout-heading-{{ data.callout_type }}" class="callout-title">{{ data.heading }}</h3>
-        <p>{{ data.text }}</p>
+        <h3 class="callout-title">{{ data.heading }}</h3>
+        {# The rich text already renders its own <p> elements, so no wrapping <p> (that nested paragraphs). #}
+        <div class="callout-text">{{ data.text }}</div>
       </div>
     </div>
   </div>

@@ -525,10 +525,10 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     }
 }
 
-/* Space below screenshots so the text or image that follows isn't flush against them. */
+/* 16px below screenshots so the text or image that follows isn't flush against them (Figma gap). */
 .dawson-efile-guide .detailed-timeline-accordion-content img,
 .dawson-guide-print-host .detailed-timeline-accordion-content img {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
 
 .dawson-efile-guide .detailed-timeline-accordion-content > img:last-child,
@@ -592,4 +592,200 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     .petitioners-prepare-to-file-page .side-card-main {
         padding-right: 40px;
     }
+}
+
+/* Styles from the Figma mockups for the four guides built from them (search for a case, pay the
+   filing fee, search for an order, view the dashboard). Scoped by page so the e-file guide and the
+   other guides keep the styling they were validated with. */
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content {
+    line-height: 24px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content > :is(p, ul, ol) {
+    margin: 0 0 6px;
+    line-height: 24px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content li {
+    line-height: 24px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content > :is(p, ul, ol):has(+ img) {
+    margin-bottom: 16px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content > :last-child {
+    margin-bottom: 16px;
+}
+
+/* An expanded phase's header is as tall as its title (16px + 25px + 16px = 57px). */
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-header-button[aria-expanded="true"] .material-symbols-outlined {
+    height: 25px;
+    max-height: 25px;
+    overflow: visible;
+}
+
+/* Expand All / Print: 40px tall, 16px labels, 24px apart; stacked 16px apart on mobile. */
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-control-button {
+    height: 40px;
+    min-height: 40px;
+    padding: 8px 16px;
+    margin: 0;
+    font-size: 16px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-expand-button-label {
+    font-size: 16px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-controls {
+    column-gap: 24px;
+}
+
+@media (min-width: 601px) and (max-width: 1200px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .detailed-timeline-expand-button {
+            width: 130px;
+        }
+
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .detailed-timeline-print-button {
+            width: 93px;
+        }
+}
+
+@media (max-width: 600px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .detailed-timeline-controls {
+            row-gap: 16px;
+        }
+}
+
+/* Resources column: semibold heading, 82px tiles with an 18px title, full-width single card on tablet. */
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail-heading {
+    font-weight: 600;
+    line-height: 30px;
+}
+
+@media (max-width: 600px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .petitioner-resource-rail-heading {
+            font-size: 20px;
+            line-height: 25px;
+        }
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left {
+    padding: 24px;
+    box-shadow: 0 4px 2px rgba(86, 92, 101, 0.1);
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left h2 {
+    font-size: 18px;
+    line-height: 25px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left .tile-icon.icon-without-description {
+    width: 32px;
+    height: 32px;
+}
+
+@media (min-width: 601px) and (max-width: 1023px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .petitioner-resource-items > div[role="listitem"]:only-of-type {
+            grid-column: 1 / -1;
+        }
+}
+
+/* Guide control buttons use the design's 16px label (not the 16.96px the shared button rule gives),
+   so they match the Process and Timeline page. */
+.dawson-efile-guide .detailed-timeline-control-button,
+.dawson-efile-guide .detailed-timeline-expand-button-label {
+    font-size: 16px;
 }
