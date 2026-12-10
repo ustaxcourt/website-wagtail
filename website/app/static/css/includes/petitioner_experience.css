@@ -585,3 +585,11 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .petitioners-timeline-page .detailed-timeline-header-text > p {
     margin-top: 8px;
 }
+
+/* Prepare to File: 56px between the checklist box and the side cards (Figma), not the
+   32px the grid leaves. Only where the cards sit beside the box. */
+@media (min-width: 1025px) {
+    .petitioners-prepare-to-file-page .side-card-main {
+        padding-right: 40px;
+    }
+}
