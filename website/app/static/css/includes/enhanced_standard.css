@@ -14,7 +14,7 @@
     margin-top: 0px;
 }
 
-.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
+.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2, .icon-header),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
     margin-top: 0px;
     margin-bottom: 0px;
 }
@@ -175,6 +175,7 @@ p:empty {
     gap: 0.25rem;
     color: #1B1B1B;
     font-weight: 600;
+    margin-top: 32px;
 }
 
 .icon-header__icon {
@@ -609,6 +610,7 @@ div.get-started-row + p + p {
 .get-started-row > h2 {
     margin-block-start: 0px;
     margin-bottom: 0px;
+    font-weight: 600;
 }
 
 .get-started-row > span {
