@@ -173,7 +173,7 @@ describe("DAWSON How to e-file a Petition guide", () => {
         cy.get('[data-testid="page-title"]').should("have.css", "font-size", "32px");
         cy.get(".detailed-timeline-expand-button")
             .should("have.css", "width", "130px")
-            .and("have.css", "font-size", "16.96px");
+            .and("have.css", "font-size", "16px");
 
         cy.get('[data-testid="page-title"]').then(($title) => {
             const titleBottom = $title[0].getBoundingClientRect().bottom;
