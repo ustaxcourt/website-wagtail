@@ -96,12 +96,12 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
         phases = [
             self._phase(
                 "Access Order Search",
-                "<p><b>Petitioner/Public</b></p>"
-                "<p>To access Order Search, go to the DAWSON homepage and select "
+                "<p><b>Petitioner/Public</b><br/>"
+                "To access Order Search, go to the DAWSON homepage and select "
                 "the <b>Order</b> tab.</p>"
                 f"{self._embed('public')}"
-                "<p><b>Practitioner</b></p>"
-                "<p>To access Order Search, log in to your DAWSON account and select "
+                "<p><b>Practitioner</b><br/>"
+                "To access Order Search, log in to your DAWSON account and select "
                 "Advanced Search from the upper-right corner of your dashboard. "
                 "Then select the <b>Order</b> tab.</p>"
                 f"{self._embed('dashboard')}"

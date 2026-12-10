@@ -276,7 +276,8 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                 "<p>If you signed your document electronically using a program "
                                 "such as Adobe Acrobat, the file may have been automatically saved "
                                 "as a read-only or secured document. DAWSON cannot accept encrypted "
-                                "or password-protected PDF files. Review the document for a "
+                                "or password-protected PDF files.</p>"
+                                "<p>Review the document for a "
                                 '"(SECURED)" banner or security settings before attempting to '
                                 "upload it again.</p>"
                                 f"{images['dawson_faqs_case_management_secured.jpg']}<hr/>"

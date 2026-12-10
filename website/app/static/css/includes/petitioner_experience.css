@@ -542,3 +542,9 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .dawson-guide-print-host .detailed-timeline-accordion-content ul ul {
     list-style-type: disc;
 }
+
+/* Intro paragraphs of a guide (and its print copy) are separated, not run together. */
+.dawson-efile-guide .detailed-timeline-header-text > p + p,
+.dawson-guide-print-host .detailed-timeline-header-text > p + p {
+    margin-top: 16px;
+}
