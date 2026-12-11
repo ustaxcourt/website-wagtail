@@ -15,6 +15,7 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
     SLUG = "dawson-how-to-search-for-an-order"
     TITLE = "How to search for an order"
     SCRIPT_NAME = "WAG-1445: Populate How to search for an order guide"
+    UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to search for an order'"
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
     LOGO_FILENAME = "DAWSON_logo.svg"
@@ -234,6 +235,28 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
             }
         ]
 
+    def update_default_expand_collapse(self):
+        existing_page = Page.objects.filter(slug=self.SLUG).first()
+        if existing_page:
+            page = existing_page.specific
+            if not isinstance(page, PetitionerExperiencePage):
+                raise TypeError(
+                    f"Page '{self.SLUG}' must be a Petitioner Experience page."
+                )
+
+            for block in page.body.raw_data:
+                if block["type"] == "detailed_timeline":
+                    phase_count = 0
+                    for phase in block["value"]["phases"]:
+                        phase["value"]["default_to_open"] = phase_count == 0
+                        phase_count = phase_count + 1
+        else:
+            raise Exception(
+                f"Page '{self.SLUG}' not found. Unable to update default expanded/collapsed state of that page."
+            )
+
+        page.save_revision().publish()
+
     def create_page_info(self, home_page):
         user_guides_page = Page.objects.get(slug="dawson-user-guides")
         breadcrumb = [
@@ -289,32 +312,39 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
         new_page.save_revision().publish()
 
     def run(self):
-        """Create or populate the DAWSON How to search for an order guide."""
-        if ExecuteScript.command_exists(self.SCRIPT_NAME):
-            logger.info(f"Script '{self.SCRIPT_NAME}' already exists. Skipping.")
-            return 0
+        script_and_function_list = [
+            (self.SCRIPT_NAME, self.create),
+            (
+                self.UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME,
+                self.update_default_expand_collapse,
+            ),
+        ]
+        for script_name, function_to_call in script_and_function_list:
+            if ExecuteScript.command_exists(script_name):
+                logger.info(f"Script '{script_name}' already exists. Skipping.")
+                return 0
 
-        # Check before recording the script so a missing parent page is retried
-        # on the next deploy instead of being permanently marked as run.
-        if not Page.objects.filter(slug="dawson-user-guides").exists():
-            raise Exception(
-                f"'dawson-user-guides' page not found; cannot run '{self.SCRIPT_NAME}'."
-            )
+            # Check before recording the script so a missing parent page is retried
+            # on the next deploy instead of being permanently marked as run.
+            if not Page.objects.filter(slug="dawson-user-guides").exists():
+                raise Exception(
+                    f"'dawson-user-guides' page not found; cannot run '{script_name}'."
+                )
 
-        script_entry = ExecuteScript.create_script(self.SCRIPT_NAME)
+            script_entry = ExecuteScript.create_script(script_name)
 
-        try:
-            self.create()
-            script_entry.execution_status = "SUCCESS"
-            script_entry.execution_log = (
-                "DAWSON How to search for an order page created or updated "
-                "successfully."
-            )
-            script_entry.save()
+            try:
+                function_to_call()
+                script_entry.execution_status = "SUCCESS"
+                script_entry.execution_log = (
+                    "DAWSON How to search for an order page created or updated "
+                    "successfully."
+                )
+                script_entry.save()
 
-        except Exception as e:
-            logger.error(e)
-            script_entry.execution_status = "FAILURE"
-            script_entry.execution_log = f"<strong>Error:</strong> {e}"
-            script_entry.save()
-            raise
+            except Exception as e:
+                logger.error(e)
+                script_entry.execution_status = "FAILURE"
+                script_entry.execution_log = f"<strong>Error:</strong> {e}"
+                script_entry.save()
+                raise
