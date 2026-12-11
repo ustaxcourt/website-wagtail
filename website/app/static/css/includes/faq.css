@@ -92,7 +92,7 @@
     align-items: start;
     position: relative;
     column-gap: 1.5rem;
-    row-gap: 0.5rem;
+    row-gap: 12px;
 }
 
 .faq__tag {

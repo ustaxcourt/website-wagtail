@@ -31,6 +31,7 @@ from home.management.commands.pages.rules_and_guidance import (
     PetitionersTimelinePageInitializer,
     PetitionersHelpPageInitializer,
     PetitionersHelpRulesLinkUpdater,
+    PetitionersDefinitionsButtonUpdater,
     DawsonHowToEfilePetition,
     DawsonHowToPayFilingFee,
     DawsonTroubleshootFileUploads,
@@ -42,6 +43,17 @@ from home.management.commands.pages.rules_and_guidance import (
 )
 from home.management.commands.redirects.petitioners_redirect_initializer import (
     PetitionersRedirectInitializer,
+)
+
+from home.management.commands.pages.rules_and_guidance.sandbox_dawson_guides_fixup import (
+    SandboxDawsonGuidesFixup,
+)
+from home.management.commands.pages.rules_and_guidance.sandbox_review_fixes_fixup import (
+    SandboxOpinionIntroFixup,
+    SandboxDawsonLogoIconFixup,
+    SandboxRevertDawsonLogoIconFixup,
+    SandboxResetTroubleshootPage,
+    SandboxReviewFixesFixup,
 )
 
 # Ensure Home Page is initialized first
@@ -62,8 +74,10 @@ pages_to_update = (
         PetitionersTimelinePageInitializer,
         PetitionersHelpPageInitializer,
         PetitionersHelpRulesLinkUpdater,
+        PetitionersDefinitionsButtonUpdater,
         DawsonHowToEfilePetition,
         DawsonHowToPayFilingFee,
+        SandboxResetTroubleshootPage,
         DawsonTroubleshootFileUploads,
         DawsonHowToSearchForACase,
         DawsonHowToSearchForAnOrder,
@@ -71,6 +85,11 @@ pages_to_update = (
         DawsonHowToUpdateContactInfo,
         DawsonHowToViewDashboard,
         DawsonUserGuidesPageInitializer,
+        SandboxDawsonGuidesFixup,
+        SandboxReviewFixesFixup,
+        SandboxOpinionIntroFixup,
+        SandboxDawsonLogoIconFixup,
+        SandboxRevertDawsonLogoIconFixup,
     ]
     + [PetitionersRedirectInitializer]
     + [NavigationRibbonUpdater]

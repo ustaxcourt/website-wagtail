@@ -7,10 +7,18 @@
     /* Fill color */
     border-radius: 20px;
     /* Rounded corners */
-    margin: 32px 0 32px 0;
+    margin: 32px 0 0 0;
+}
+
+/* On pages where the box ends the content (Guidance), keep the 32px below it before the page footer. */
+.enhanced-page > .rounded-rectangle:last-child {
+    margin-bottom: 32px;
 }
 
 .rounded-rectangle h1 {
+    /* The global heading margin (28.14px) used to collapse through the box and show up as the
+       space above it; the box's own 32px margin is the gap (Figma). */
+    margin-top: 0;
     padding: 48px 48px 0 48px;
     color: var(--text-white);
     font-size: 42px;
@@ -96,6 +104,10 @@ h2 a {
     grid-row: 2;
 }
 
+.petitioner-page-heading-intro > p:last-child {
+    margin-block-end: 0px;
+}
+
 .petitioner-page-heading.no-logo .petitioner-page-heading-title,
 .petitioner-page-heading.no-logo .petitioner-page-heading-intro {
     grid-column: 1;
@@ -159,7 +171,7 @@ h2 a {
 @media (min-width: 1201px) {
     .dawson-efile-guide .detailed-timeline-header {
         align-items: center;
-        column-gap: 73px;
+        column-gap: 48px;
     }
 
     .dawson-efile-guide .detailed-timeline-controls {
@@ -390,6 +402,13 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     line-height: 38px;
 }
 
+@media (max-width: 768px) {
+    .dawson-efile-guide .petitioner-resource-main .petitioner-page-heading h1 {
+        font-size: 24px;
+        line-height: 32px;
+    }
+}
+
 .petitioner-resource-layout {
     margin-top: 16px;
 }
@@ -466,7 +485,7 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left .tile-content {
     display: grid !important;
     grid-template-columns: 32px 1fr;
-    column-gap: 8px;
+    column-gap: 12px;
     row-gap: 0;
     align-items: center;
     text-align: left !important;
@@ -511,5 +530,310 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 @media (min-width: 1024px) {
     .petitioner-resource-rail {
         margin-top: 0;
+    }
+}
+
+/* 16px below screenshots so the text or image that follows isn't flush against them (Figma gap). */
+.dawson-efile-guide .detailed-timeline-accordion-content img,
+.dawson-guide-print-host .detailed-timeline-accordion-content img {
+    margin-bottom: 16px;
+}
+
+.dawson-efile-guide .detailed-timeline-accordion-content > img:last-child,
+.dawson-guide-print-host .detailed-timeline-accordion-content > img:last-child {
+    /* Matches the space below a phase that ends in text. */
+    margin-bottom: 16px;
+}
+
+/* Nested bullets in guides are solid like the top-level ones, not the browser's hollow circles. */
+.dawson-efile-guide .detailed-timeline-accordion-content ul ul,
+.dawson-guide-print-host .detailed-timeline-accordion-content ul ul {
+    list-style-type: disc;
+}
+
+/* Intro paragraphs of a guide (and its print copy) are separated, not run together. */
+.dawson-efile-guide .detailed-timeline-header-text > p + p,
+.dawson-guide-print-host .detailed-timeline-header-text > p + p {
+    margin-top: 16px;
+}
+
+/* The grid above the cards already sets the 32px under the intro text, so the shared 1.5rem top
+   margin on .info-cards (tablet and mobile) must not add to it. */
+.petitioners-forms-page .side-card-main > .info-cards:first-child {
+    margin-top: 0;
+}
+
+/* Stacked cards on the forms page are 24px apart on mobile (the shared rule uses 16px). */
+@media (max-width: 768px) {
+    .petitioners-forms-page .info-cards {
+        gap: 24px;
+    }
+}
+
+/* Guidance, Forms, Prepare to File and Timeline: 8px between the page title and the intro text (Figma). */
+.petitioners-guidance-page .petitioner-page-heading,
+.petitioners-forms-page .petitioner-page-heading,
+.petitioners-prepare-to-file-page .petitioner-page-heading,
+.petitioners-timeline-page .petitioner-page-heading {
+    row-gap: 8px;
+}
+
+/* Prepare to File: the checklist box is 32px above the "Ready to begin" box (Figma),
+   not the 48px the shared rule leaves. */
+@media (min-width: 1024px) {
+    .petitioners-prepare-to-file-page .side-card-main .printable-section:last-of-type {
+        margin-bottom: 0;
+    }
+}
+
+/* Timeline: body text is 16px (the shared 17px base and the 16.96px button labels are too large). */
+.petitioners-timeline-page .petitioner-page-heading-intro,
+.petitioners-timeline-page .petitioner-page-heading-intro p,
+.petitioners-timeline-page .summary-timeline-phase-content,
+.petitioners-timeline-page .summary-timeline-phase-content b,
+.petitioners-timeline-page .detailed-timeline-control-button,
+.petitioners-timeline-page .detailed-timeline-expand-button-label {
+    font-size: 16px;
+}
+
+/* 8px between the timeline heading and the description under it (Figma). */
+.petitioners-timeline-page .detailed-timeline-header-text > p {
+    margin-top: 8px;
+}
+
+/* Prepare to File: 56px between the checklist box and the side cards (Figma), not the
+   32px the grid leaves. Only where the cards sit beside the box. */
+@media (min-width: 1025px) {
+    .petitioners-prepare-to-file-page .side-card-main {
+        padding-right: 40px;
+    }
+}
+
+/* Styles from the Figma mockups for the four guides built from them (search for a case, pay the
+   filing fee, search for an order, view the dashboard). Scoped by page so the e-file guide and the
+   other guides keep the styling they were validated with. */
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content {
+    line-height: 24px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content > :is(p, ul, ol) {
+    margin: 0 0 6px;
+    line-height: 24px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content li {
+    line-height: 24px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content > :is(p, ul, ol):has(+ img) {
+    margin-bottom: 16px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-content > :last-child {
+    margin-bottom: 16px;
+}
+
+/* The phase title must not move when a phase opens or closes. The header stays as tall as the
+   32px arrow in both states, so the title keeps its position; the opened content is pulled up
+   by the title's offset so it still sits 16px below the title (Figma). */
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-header.active + .detailed-timeline-accordion-content {
+    margin-top: -3.5px;
+}
+
+@media (max-width: 600px) {
+    :is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-header.active + .detailed-timeline-accordion-content {
+        margin-top: -6px;
+    }
+}
+
+/* Expand All / Print: 40px tall, 16px labels, 24px apart; stacked 16px apart on mobile. */
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-control-button {
+    height: 40px;
+    min-height: 40px;
+    padding: 8px 16px;
+    margin: 0;
+    font-size: 16px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-expand-button-label {
+    font-size: 16px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-controls {
+    column-gap: 24px;
+}
+
+@media (min-width: 601px) and (max-width: 1200px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .detailed-timeline-expand-button {
+            width: 130px;
+        }
+
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .detailed-timeline-print-button {
+            width: 93px;
+        }
+}
+
+@media (max-width: 600px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .detailed-timeline-controls {
+            row-gap: 16px;
+        }
+}
+
+/* Resources column: semibold heading, 82px tiles with an 18px title, full-width single card on tablet. */
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail-heading {
+    font-weight: 600;
+    line-height: 30px;
+}
+
+@media (max-width: 600px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .petitioner-resource-rail-heading {
+            font-size: 20px;
+            line-height: 25px;
+        }
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left {
+    padding: 24px;
+    box-shadow: 0 4px 2px rgba(86, 92, 101, 0.1);
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left h2 {
+    font-size: 18px;
+    line-height: 25px;
+}
+
+:is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left .tile-icon.icon-without-description {
+    width: 32px;
+    height: 32px;
+}
+
+@media (min-width: 601px) and (max-width: 1023px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .petitioner-resource-items > div[role="listitem"]:only-of-type {
+            grid-column: 1 / -1;
+        }
+}
+
+/* Guide control buttons use the design's 16px label (not the 16.96px the shared button rule gives),
+   so they match the Process and Timeline page. */
+.dawson-efile-guide .detailed-timeline-control-button,
+.dawson-efile-guide .detailed-timeline-expand-button-label {
+    font-size: 16px;
+}
+
+/* Forms page cards at every width (Figma): 16px between the icon tile and its text, 8px corners
+   (the shared rule rounds them to 16px at tablet and mobile), and a 22px title (16px on mobile). */
+.petitioners-forms-page .info-card .card-header {
+    gap: 16px;
+}
+
+.petitioners-forms-page .info-card {
+    border-radius: 8px;
+}
+
+.petitioners-forms-page .info-card .title {
+    font-size: 22px;
+    line-height: 28px;
+}
+
+@media (max-width: 768px) {
+    .petitioners-forms-page .info-card .title {
+        font-size: 16px;
+        line-height: 25px;
     }
 }

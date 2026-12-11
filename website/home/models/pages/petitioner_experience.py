@@ -81,6 +81,9 @@ class SideCard(Orderable, ClusterableModel):
 class PetitionerExperiencePage(EnhancedStandardPage):
     template = "home/petitioner_experience_page.html"
     base_form_class = ReviewByRequiredOnSubmitForm
+    # Read by callout_block.html so these pages' callouts are announced as notes,
+    # the same way as the e-file guide's warning banner.
+    uses_note_callouts = True
 
     class Meta:
         verbose_name = "Petitioner Experience Page"

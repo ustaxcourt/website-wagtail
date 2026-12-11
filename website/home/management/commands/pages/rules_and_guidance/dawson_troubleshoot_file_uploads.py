@@ -276,15 +276,19 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                 "<p>If you signed your document electronically using a program "
                                 "such as Adobe Acrobat, the file may have been automatically saved "
                                 "as a read-only or secured document. DAWSON cannot accept encrypted "
-                                "or password-protected PDF files. Review the document for a "
+                                "or password-protected PDF files.</p>"
+                                "<p>Review the document for a "
                                 '"(SECURED)" banner or security settings before attempting to '
                                 "upload it again.</p>"
                                 f"{images['dawson_faqs_case_management_secured.jpg']}<hr/>"
                                 '<p><b>If you see "(SECURED)" at the top of the document</b></p>'
-                                "<p>Create a new document file, and when signing it, decline "
-                                'Adobe\'s prompt to save a read-only copy by clicking "Cancel" on '
-                                "the screen when prompted. This will prevent Adobe from "
-                                "automatically applying security measures to the file.</p>"
+                                "<p>Do ONE of the following steps below to create a new unsecured "
+                                "document file for your submission:</p><ol><li>Create a new document "
+                                "file, and when signing it, decline Adobe's prompt to save a read-only "
+                                'copy by clicking "Cancel" on the screen when prompted. This will '
+                                "prevent Adobe from automatically applying security measures to the "
+                                "file.</li><li>Print the document and scan it back in as a new document "
+                                "file. The new file will not have the security measures applied.</li></ol>"
                                 f"{images['dawson_faqs_case_management_banner.jpg']}<hr/>"
                                 '<p><b>If you do not see "(SECURED)" at the top of the document</b></p>'
                                 '<p>If you do NOT see the above banner or "(SECURED)" in the '

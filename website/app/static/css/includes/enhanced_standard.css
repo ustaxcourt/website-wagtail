@@ -3,7 +3,7 @@
     overflow-x: auto;
 }
 
-.enhanced-page.grid-container > :not(.heading-wrapper, h1:not(.page-title),h2,h3,h4,h5,h6,hr, .question-answer-block, .petitioner-page-heading, .grid-row) {
+.enhanced-page.grid-container > :not(.heading-wrapper, h1:not(.page-title),h2,h3,h4,h5,h6,hr, .question-answer-block, .petitioner-page-heading, .grid-row, .petitioner-resource-breadcrumb, .rounded-rectangle) {
     margin-bottom: 32px;
 }
 
@@ -14,7 +14,7 @@
     margin-top: 0px;
 }
 
-.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
+.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2, .icon-header),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
     margin-top: 0px;
     margin-bottom: 0px;
 }
@@ -25,6 +25,10 @@
     padding-left: 32px;
     padding-right: 32px;
     margin-bottom: 0px;
+}
+
+.enhanced-page.grid-container.petitioners-guidance-page {
+    padding-bottom: 0;
 }
 
 .enhanced-page.grid-container > hr {
@@ -168,9 +172,10 @@ p:empty {
 .icon-header {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.25rem;
     color: #1B1B1B;
     font-weight: 600;
+    margin-top: 32px;
 }
 
 .icon-header__icon {
@@ -181,11 +186,12 @@ p:empty {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    line-height: 24px;
 }
 
 .icon-header__icon i,
 .icon-header__text {
-    line-height: 1;
+    line-height: 24px;
 }
 
 .icon-header__icon i {
@@ -492,11 +498,11 @@ div.get-started-row + p + p {
     display: flex;
     align-items: stretch;
     gap: 48px;
-    margin-top: 1rem;
+    margin-top: 1.5rem;
 }
 
 .info-cards:not(:last-child) {
-    margin-bottom: 34px;
+    margin-bottom: 16px;
 }
 
 .info-cards .info-card {
@@ -597,9 +603,20 @@ div.get-started-row + p + p {
 
 .get-started-row {
     display: flex;
-    align-items: center;
+    align-items: end;
     gap: 8px;
 }
+
+.get-started-row > h2 {
+    margin-block-start: 0px;
+    margin-bottom: 0px;
+    font-weight: 600;
+}
+
+.get-started-row > span {
+    line-height: 30px;
+}
+
 .get-started-row a{
     text-decoration: underline;
     color: black;
@@ -641,7 +658,7 @@ div.get-started-row + p + p {
 .info-card .card-header {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 4px;
     position: relative;
 }
 
@@ -722,6 +739,10 @@ div.get-started-row + p + p {
     margin-top: auto;
 }
 
+.dawson-user-guides-page .info-card__buttons {
+    margin-top: 16px;
+}
+
 .info-card__button {
     display: flex;
     align-items: center;
@@ -799,6 +820,10 @@ description text */
 
     .info-card .title {
         font-size: 18px;
+    }
+
+    .get-started-row > span {
+        line-height: 22px;
     }
 }
 
