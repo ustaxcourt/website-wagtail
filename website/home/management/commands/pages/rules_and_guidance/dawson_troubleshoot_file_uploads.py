@@ -19,6 +19,8 @@ HIDE_TITLE_COMMAND_NAME = (
 RESTORE_BODY_COMMAND_NAME = (
     "WAG-1484: Restore missing timeline body on How to troubleshoot file upload errors"
 )
+UPDATE_DEFAULT_EXPAND_COLLAPSE_COMMAND_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to troubleshoot file uploads'"
+
 # Same images (and titles) as the DAWSON FAQs page, so existing uploads are reused.
 troubleshoot_file_uploads_images = [
     {
@@ -357,6 +359,28 @@ class DawsonTroubleshootFileUploads(PageInitializer):
             new_page = home_page.add_child(instance=new_page)
             new_page.save_revision().publish()
 
+    def update_default_expand_collapse(self):
+        existing_page = Page.objects.filter(slug=PAGE_SLUG).first()
+        if existing_page:
+            page = existing_page.specific
+            if not isinstance(page, PetitionerExperiencePage):
+                raise TypeError(
+                    f"Page '{PAGE_SLUG}' must be a Petitioner Experience page."
+                )
+
+            for block in page.body.raw_data:
+                if block["type"] == "detailed_timeline":
+                    phase_count = 0
+                    for phase in block["value"]["phases"]:
+                        phase["value"]["default_to_open"] = phase_count == 0
+                        phase_count = phase_count + 1
+        else:
+            raise Exception(
+                f"Page '{PAGE_SLUG}' not found. Unable to update default expanded/collapsed state of that page."
+            )
+
+        page.save_revision().publish()
+
     def run(self):
         """Create the Dawson How to troubleshoot file upload errors page"""
         page = Page.objects.filter(slug=PAGE_SLUG).first()
@@ -372,7 +396,13 @@ class DawsonTroubleshootFileUploads(PageInitializer):
         )
         restored = self._run_once(RESTORE_BODY_COMMAND_NAME, self.restore_missing_body)
         retitled = self._run_once(HIDE_TITLE_COMMAND_NAME, self.hide_timeline_title)
-        if not (created or updated or restored or retitled):
+        set_default_expanded_collapsed = self._run_once(
+            UPDATE_DEFAULT_EXPAND_COLLAPSE_COMMAND_NAME,
+            self.update_default_expand_collapse,
+        )
+        if not (
+            created or updated or restored or retitled or set_default_expanded_collapsed
+        ):
             return 0
 
     def _check_parent(self):
