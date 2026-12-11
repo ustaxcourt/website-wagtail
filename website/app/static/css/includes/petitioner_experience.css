@@ -10,6 +10,11 @@
     margin: 32px 0 0 0;
 }
 
+/* On pages where the box ends the content (Guidance), keep the 32px below it before the page footer. */
+.enhanced-page > .rounded-rectangle:last-child {
+    margin-bottom: 32px;
+}
+
 .rounded-rectangle h1 {
     /* The global heading margin (28.14px) used to collapse through the box and show up as the
        space above it; the box's own 32px margin is the gap (Figma). */
@@ -550,6 +555,12 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
 .dawson-efile-guide .detailed-timeline-header-text > p + p,
 .dawson-guide-print-host .detailed-timeline-header-text > p + p {
     margin-top: 16px;
+}
+
+/* The grid above the cards already sets the 32px under the intro text, so the shared 1.5rem top
+   margin on .info-cards (tablet and mobile) must not add to it. */
+.petitioners-forms-page .side-card-main > .info-cards:first-child {
+    margin-top: 0;
 }
 
 /* Stacked cards on the forms page are 24px apart on mobile (the shared rule uses 16px). */
