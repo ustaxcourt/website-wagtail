@@ -41,10 +41,9 @@
     .printable-section .printable-section__button { color: var(--color-primary, #005ea2); }
     @media (max-width: 768px) {
         /* On mobile the Print button sits above the section title. */
-        .printable-section__header { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
-        /* Figma: Print is a 32px block (text centered) and the title a 40px block, 4px apart. */
-        .printable-section .printable-section__button { min-height: 32px; padding: 6px 0; }
-        .printable-section__title { padding-block: 6px; }
+        .printable-section__header { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
+        /* Rafia: 12px between Print and the heading; 16px from the heading to the content below. */
+        .printable-section .printable-section__button { min-height: 32px; padding: 0; }
     }
     .printable-section__button-icon { width: 20px; height: 20px; flex-shrink: 0; background-color: currentColor; -webkit-mask: url({% static "uswds/img/usa-icons/print.svg" %}) center / contain no-repeat; mask: url({% static "uswds/img/usa-icons/print.svg" %}) center / contain no-repeat; }
     .printable-section__intro { margin: 0; font-size: 16px; line-height: 24px; }
