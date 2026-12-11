@@ -246,6 +246,28 @@
     color: var(--color-navy);
 }
 
+.faq__answer > ul {
+    padding-inline-start: 16px;
+    list-style-type: disc;
+    margin-block-end: 16px;
+}
+
+.faq__answer > ul > li:not(:last-child) {
+    margin-bottom: 16px;
+}
+
+.faq__answer > ul > li > ul {
+    padding-inline-start: 32px;
+    list-style-type: circle;
+    margin-top: 16px;
+}
+
+.faq__answer > ul > li > ul > li > ul {
+    padding-inline-start: 48px;
+    list-style-type: square;
+    margin-top: 16px;
+}
+
 /* Tablet + mobile: answers get more leading. */
 @media (max-width: 1024px) {
     .faq__answer {
