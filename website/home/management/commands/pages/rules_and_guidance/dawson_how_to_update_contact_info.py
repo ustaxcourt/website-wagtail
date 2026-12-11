@@ -152,7 +152,7 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
         slug = PAGE_SLUG
         title = "How to update contact information"
 
-        existing_page = Page.objects.filter(slug=self.SLUG).first()
+        existing_page = Page.objects.filter(slug=slug).first()
         if existing_page:
             existing_page = existing_page.specific
             if not update_existing or existing_page.body:
@@ -249,12 +249,12 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
             new_page.save_revision().publish()
 
     def update_default_expand_collapse(self):
-        existing_page = Page.objects.filter(slug=self.SLUG).first()
+        existing_page = Page.objects.filter(slug=PAGE_SLUG).first()
         if existing_page:
             page = existing_page.specific
             if not isinstance(page, PetitionerExperiencePage):
                 raise TypeError(
-                    f"Page '{self.SLUG}' must be a Petitioner Experience page."
+                    f"Page '{PAGE_SLUG}' must be a Petitioner Experience page."
                 )
 
             for block in page.body.raw_data:
@@ -265,7 +265,7 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
                         phase_count = phase_count + 1
         else:
             raise Exception(
-                f"Page '{self.SLUG}' not found. Unable to update default expanded/collapsed state of that page."
+                f"Page '{PAGE_SLUG}' not found. Unable to update default expanded/collapsed state of that page."
             )
 
         page.save_revision().publish()
