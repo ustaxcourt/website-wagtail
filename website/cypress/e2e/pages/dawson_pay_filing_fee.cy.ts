@@ -100,11 +100,11 @@ describe("DAWSON How to pay the filing fee guide", () => {
         });
     });
 
-    it("collapses every phase by default and supports expand and collapse", () => {
+    it("first phase open and all others closed by default and supports expand and collapse", () => {
         cy.get(".detailed-timeline-expand-button")
             .should("have.attr", "aria-expanded", "false")
             .and("contain.text", "Expand All");
-        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", PHASES.length);
+        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", PHASES.length-1);
 
         cy.get(".detailed-timeline-expand-button")
             .click()
@@ -133,7 +133,7 @@ describe("DAWSON How to pay the filing fee guide", () => {
             .should(($button) => expect($button.text().trim()).to.equal("Print"))
             .click();
 
-        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h2").should(
+        cy.get(".detailed-timeline-print-host .detailed-timeline-title-block h1").should(
             "have.text",
             "How to pay the filing fee",
         );

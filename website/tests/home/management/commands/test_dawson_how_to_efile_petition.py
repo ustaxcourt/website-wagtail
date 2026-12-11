@@ -70,7 +70,10 @@ def test_initializer_creates_or_updates_the_dawson_efile_guide(existing_placehol
     assert timeline["warning_callout"]["heading"] == "Important Reminder"
     assert len(timeline["phases"]) == 5
     assert all(not phase.value["your_tasks"] for phase in timeline["phases"])
-    assert all(phase.value["default_to_open"] for phase in timeline["phases"])
+    assert all(
+        phase.value["default_to_open"] == (idx == 0)
+        for idx, phase in enumerate(timeline["phases"])
+    )
     assert script.execution_status == "SUCCESS"
     assert page.live
     if existing_placeholder:

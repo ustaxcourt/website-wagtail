@@ -65,6 +65,11 @@ describe("DAWSON How to e-file a Petition guide", () => {
 
     it("opens all five phases by default and supports collapse and expand", () => {
         cy.get(".detailed-timeline-expand-button")
+            .should("have.attr", "aria-expanded", "false")
+            .and("contain.text", "Expand All");
+        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 4);
+
+        cy.get(".detailed-timeline-expand-button").click()
             .should("have.attr", "aria-expanded", "true")
             .and("contain.text", "Collapse All");
         cy.get(".detailed-timeline-accordion-content").should("be.visible");
@@ -73,15 +78,10 @@ describe("DAWSON How to e-file a Petition guide", () => {
             .should("have.attr", "aria-expanded", "false")
             .and("contain.text", "Expand All");
         cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 5);
-
-        cy.get(".detailed-timeline-expand-button").click()
-            .should("have.attr", "aria-expanded", "true")
-            .and("contain.text", "Collapse All");
-        cy.get(".detailed-timeline-accordion-content").should("be.visible");
     });
 
     it("prints the page title and expanded guide content", () => {
-        cy.get(".detailed-timeline-expand-button").click()
+        cy.get(".detailed-timeline-expand-button").click().click()
             .should("have.attr", "aria-expanded", "false");
         cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 5);
         cy.window().then((window) => cy.stub(window, "print").as("nativePrint"));
@@ -159,7 +159,7 @@ describe("DAWSON How to e-file a Petition guide", () => {
                 });
             }
 
-            cy.get(".detailed-timeline-expand-button").should("contain.text", "Collapse All");
+            cy.get(".detailed-timeline-expand-button").should("contain.text", "Expand All");
             cy.get(".detailed-timeline-accordion-content").should("be.visible");
             cy.get(".enhanced-page").should(($page) => {
                 expect($page[0].scrollWidth).to.be.at.most($page[0].clientWidth);
