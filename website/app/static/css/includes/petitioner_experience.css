@@ -11,6 +11,9 @@
 }
 
 .rounded-rectangle h1 {
+    /* The global heading margin (28.14px) used to collapse through the box and show up as the
+       space above it; the box's own 32px margin is the gap (Figma). */
+    margin-top: 0;
     padding: 48px 48px 0 48px;
     color: var(--text-white);
     font-size: 42px;
