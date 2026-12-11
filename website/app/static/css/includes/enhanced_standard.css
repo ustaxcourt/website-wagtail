@@ -821,6 +821,10 @@ description text */
     .info-card .title {
         font-size: 18px;
     }
+
+    .get-started-row > span {
+        line-height: 22px;
+    }
 }
 
 /* 32px below the page title on every PE page*/

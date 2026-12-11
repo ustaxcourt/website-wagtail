@@ -155,7 +155,7 @@ def test_run_adds_the_resource_cards(user_guides_page):
 
     assert [tile["title"] for tile in tiles] == ["DAWSON", "Today’s Orders"]
     assert [tile["icon"]["svg_file"].title for tile in tiles] == [
-        "DAWSON_logo.svg",
+        "DAWSON_icon.svg",
         "scales_icon.svg",
     ]
     assert all(len(tile["link"]) == 1 for tile in tiles)
