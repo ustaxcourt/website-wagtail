@@ -19,6 +19,24 @@ HIDE_TITLE_COMMAND_NAME = (
 RESTORE_BODY_COMMAND_NAME = (
     "WAG-1484: Restore missing timeline body on How to troubleshoot file upload errors"
 )
+PDF_ICON_FILENAME = "PDF_icon.svg"
+
+# (title, link) for the Resources column, in display order.
+troubleshoot_file_uploads_resources = [
+    (
+        "Adobe Convert files to PDFs User Guide",
+        "https://helpx.adobe.com/acrobat/desktop/create-documents/create-pdfs/convert-to-pdf.html",
+    ),
+    (
+        "Adobe Combine files into one PDF User Guide",
+        "https://helpx.adobe.com/acrobat/desktop/edit-documents/combine-files/combine-files.html",
+    ),
+    (
+        "Adobe Remove passwords from PDF User Guide",
+        "https://helpx.adobe.com/acrobat/desktop/protect-documents/protect-with-passwords/remove-passwords-from-pdfs.html",
+    ),
+]
+
 # Same images (and titles) as the DAWSON FAQs page, so existing uploads are reused.
 troubleshoot_file_uploads_images = [
     {
@@ -252,7 +270,7 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                             _phase(
                                 "Error Message #4: There is a problem with this file",
                                 _options(
-                                    "DAWSON encountered an issue while processing the uploaded "
+                                    "DAWSON could not upload the selected "
                                     "document. This may be related to the file itself or the "
                                     "browser being used.",
                                     [
@@ -276,15 +294,23 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                 "<p>If you signed your document electronically using a program "
                                 "such as Adobe Acrobat, the file may have been automatically saved "
                                 "as a read-only or secured document. DAWSON cannot accept encrypted "
-                                "or password-protected PDF files. Review the document for a "
+                                "or password-protected PDF files.</p>"
+                                "<p>Review the document for a "
                                 '"(SECURED)" banner or security settings before attempting to '
                                 "upload it again.</p>"
                                 f"{images['dawson_faqs_case_management_secured.jpg']}<hr/>"
                                 '<p><b>If you see "(SECURED)" at the top of the document</b></p>'
-                                "<p>Create a new document file, and when signing it, decline "
+                                "<p>Do ONE of the following steps below to create a new unsecured "
+                                "document file for your submission:</p>"
+                                "<ol>"
+                                "<li>Create a new document file, and when signing it, decline "
                                 'Adobe\'s prompt to save a read-only copy by clicking "Cancel" on '
                                 "the screen when prompted. This will prevent Adobe from "
-                                "automatically applying security measures to the file.</p>"
+                                "automatically applying security measures to the file.</li>"
+                                "<li>Print the document and scan it back in as a new document "
+                                "file. The new file will not have the security measures "
+                                "applied.</li>"
+                                "</ol>"
                                 f"{images['dawson_faqs_case_management_banner.jpg']}<hr/>"
                                 '<p><b>If you do not see "(SECURED)" at the top of the document</b></p>'
                                 '<p>If you do NOT see the above banner or "(SECURED)" in the '
