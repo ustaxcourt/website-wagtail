@@ -155,3 +155,70 @@ class SandboxOpinionIntroFixup(PageInitializer):
             script_entry.execution_log = f"<strong>Error:</strong> {e}"
             script_entry.save()
             raise
+
+
+class SandboxDawsonLogoIconFixup(PageInitializer):
+    """Points every DAWSON guide's DAWSON resource tile at the simplified logo.
+
+    The guides were first built with DAWSON_icon.svg. Pages already created here
+    keep the old file, so swap its id for the DAWSON_logo.svg document's id.
+    """
+
+    SCRIPT_NAME = "SANDBOX: DAWSON resource tiles use the DAWSON logo"
+    OLD_FILENAME = "DAWSON_icon.svg"
+    NEW_FILENAME = "DAWSON_logo.svg"
+
+    def create(self):
+        from django.db.models import Q
+        from wagtail.documents import get_document_model
+
+        Document = get_document_model()
+        old_ids = list(
+            Document.objects.filter(
+                Q(title=self.OLD_FILENAME) | Q(file__startswith="documents/DAWSON_icon")
+            ).values_list("pk", flat=True)
+        )
+        if not old_ids:
+            logger.info("- no DAWSON_icon.svg document; nothing to swap.")
+            return
+        new_doc = self.load_document_from_documents_dir(
+            subdirectory=None,
+            filename=self.NEW_FILENAME,
+            title=self.NEW_FILENAME,
+        )
+        pages = PetitionerExperiencePage.objects.filter(slug__startswith="dawson-")
+        for page in pages:
+            text = json.dumps(
+                {
+                    "body": page.body.get_prep_value(),
+                    "cards": page.resource_cards.get_prep_value(),
+                }
+            )
+            new_text = text
+            for old_id in old_ids:
+                new_text = new_text.replace(
+                    f'"svg_file": {old_id}}}', f'"svg_file": {new_doc.pk}}}'
+                ).replace(f'"svg_file": {old_id},', f'"svg_file": {new_doc.pk},')
+            if new_text == text:
+                continue
+            data = json.loads(new_text)
+            page.body = data["body"]
+            page.resource_cards = data["cards"]
+            page.save_revision().publish()
+            logger.info(f"- Swapped the DAWSON icon on {page.slug}.")
+
+    def run(self):
+        if ExecuteScript.command_exists(self.SCRIPT_NAME):
+            return 0
+        script_entry = ExecuteScript.create_script(self.SCRIPT_NAME)
+        try:
+            self.create()
+            script_entry.execution_status = "SUCCESS"
+            script_entry.execution_log = "DAWSON tiles updated."
+            script_entry.save()
+        except Exception as e:
+            logger.error(e)
+            script_entry.execution_status = "FAILURE"
+            script_entry.execution_log = f"<strong>Error:</strong> {e}"
+            script_entry.save()
+            raise
