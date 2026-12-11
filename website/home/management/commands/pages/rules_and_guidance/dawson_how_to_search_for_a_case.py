@@ -19,7 +19,7 @@ class DawsonHowToSearchForACase(PageInitializer):
     )
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    LOGO_FILENAME = "DAWSON_icon.svg"
+    LOGO_FILENAME = "DAWSON_logo.svg"
     SCREENSHOT_FILENAME = "dawson_search_for_a_case_homepage.png"
     SCREENSHOT_TITLE = "image of the DAWSON homepage Case search tab"
     SCREENSHOT_ALT = (

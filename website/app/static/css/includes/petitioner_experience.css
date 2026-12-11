@@ -644,16 +644,27 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     margin-bottom: 16px;
 }
 
-/* An expanded phase's header is as tall as its title (16px + 25px + 16px = 57px). */
+/* The phase title must not move when a phase opens or closes. The header stays as tall as the
+   32px arrow in both states, so the title keeps its position; the opened content is pulled up
+   by the title's offset so it still sits 16px below the title (Figma). */
 :is(
     .dawson-how-to-search-for-a-case-page,
     .dawson-how-to-pay-filing-fee-page,
     .dawson-how-to-search-for-an-order-page,
     .dawson-how-to-view-dashboard-page
-) .detailed-timeline-accordion-header-button[aria-expanded="true"] .material-symbols-outlined {
-    height: 25px;
-    max-height: 25px;
-    overflow: visible;
+) .detailed-timeline-accordion-header.active + .detailed-timeline-accordion-content {
+    margin-top: -3.5px;
+}
+
+@media (max-width: 600px) {
+    :is(
+    .dawson-how-to-search-for-a-case-page,
+    .dawson-how-to-pay-filing-fee-page,
+    .dawson-how-to-search-for-an-order-page,
+    .dawson-how-to-view-dashboard-page
+) .detailed-timeline-accordion-header.active + .detailed-timeline-accordion-content {
+        margin-top: -6px;
+    }
 }
 
 /* Expand All / Print: 40px tall, 16px labels, 24px apart; stacked 16px apart on mobile. */

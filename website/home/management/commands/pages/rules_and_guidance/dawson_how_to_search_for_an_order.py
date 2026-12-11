@@ -19,7 +19,7 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
     )
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    LOGO_FILENAME = "DAWSON_icon.svg"
+    LOGO_FILENAME = "DAWSON_logo.svg"
     SCALES_ICON_FILENAME = "scales_icon.svg"
 
     # (key, filename in management/images/dawson, image title, alt text)
