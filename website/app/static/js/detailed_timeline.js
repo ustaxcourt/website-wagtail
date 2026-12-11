@@ -208,6 +208,11 @@
                 cleanupPrintHost();
                 printHost = document.createElement("div");
                 printHost.className = "detailed-timeline-print-host";
+                // The print copy lives on <body>, outside the guide page, so mark it
+                // for the guide styles that only apply to these pages.
+                if (printRoot.closest(".dawson-efile-guide")) {
+                    printHost.classList.add("dawson-guide-print-host");
+                }
                 printHost.appendChild(
                     createPrintClone(printRoot, isPetitionGuide, printTitle)
                 );
