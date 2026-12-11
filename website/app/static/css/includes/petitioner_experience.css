@@ -570,7 +570,8 @@ body:has(.dawson-efile-guide) .definitions-btn .button-contents {
     }
 }
 
-/* Forms, Prepare to File and Timeline: 8px between the page title and the intro text (Figma). */
+/* Guidance, Forms, Prepare to File and Timeline: 8px between the page title and the intro text (Figma). */
+.petitioners-guidance-page .petitioner-page-heading,
 .petitioners-forms-page .petitioner-page-heading,
 .petitioners-prepare-to-file-page .petitioner-page-heading,
 .petitioners-timeline-page .petitioner-page-heading {
