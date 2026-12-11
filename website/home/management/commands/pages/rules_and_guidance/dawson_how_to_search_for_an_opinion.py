@@ -21,6 +21,7 @@ ACCESS_IMAGES_SCRIPT_NAME = (
     "WAG-1446: Add the Access Opinion Search screenshots to the opinion guide"
 )
 RESOURCES_SCRIPT_NAME = "WAG-1446: Add resource cards to the opinion guide"
+UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to search for an opinion'"
 RESOURCE_ICON_FILENAME = "DAWSON_icon.svg"
 BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 IMAGE_FILENAME = "opinion-limited-search.png"
@@ -133,6 +134,28 @@ class DawsonHowToSearchForAnOpinion(PageInitializer):
             return
 
         page.resource_cards = self.build_resource_cards()
+        page.save_revision().publish()
+
+    def update_default_expand_collapse(self):
+        existing_page = Page.objects.filter(slug=PAGE_SLUG).first()
+        if existing_page:
+            page = existing_page.specific
+            if not isinstance(page, PetitionerExperiencePage):
+                raise TypeError(
+                    f"Page '{PAGE_SLUG}' must be a Petitioner Experience page."
+                )
+
+            for block in page.body.raw_data:
+                if block["type"] == "detailed_timeline":
+                    phase_count = 0
+                    for phase in block["value"]["phases"]:
+                        phase["value"]["default_to_open"] = phase_count == 0
+                        phase_count = phase_count + 1
+        else:
+            raise Exception(
+                f"Page '{PAGE_SLUG}' not found. Unable to update default expanded/collapsed state of that page."
+            )
+
         page.save_revision().publish()
 
     def create(self):
@@ -379,7 +402,17 @@ class DawsonHowToSearchForAnOpinion(PageInitializer):
             ACCESS_IMAGES_SCRIPT_NAME, self.update_timeline_content
         )
         resources_added = self._run_once(RESOURCES_SCRIPT_NAME, self.add_resource_cards)
-        if not (created or content_updated or images_updated or resources_added):
+        set_default_expanded_collapsed = self._run_once(
+            UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME,
+            self.update_default_expand_collapse,
+        )
+        if not (
+            created
+            or content_updated
+            or images_updated
+            or resources_added
+            or set_default_expanded_collapsed
+        ):
             return 0
 
     def _run_once(self, command_name, action):
