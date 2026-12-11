@@ -191,7 +191,7 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
 
         new_page = PetitionerExperiencePage(
             title=title,
-            slug=self.SLUG,
+            slug=slug,
             seo_title=title,
             search_description=title,
             breadcrumb=breadcrumb,
@@ -311,7 +311,7 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
         if precheck:
             precheck()
 
-            script_entry = ExecuteScript.create_script(command_name)
+        script_entry = ExecuteScript.create_script(command_name)
 
         try:
             action()
