@@ -219,7 +219,9 @@ class CalloutBlockAnnouncementTest(TestCase):
         content = self._render(page)
 
         self.assertIn('role="note"', content)
-        self.assertIn('aria-label="warning type banner title reads Heads Up"', content)
+        # The hidden type label, heading and text are read once each; an aria-label
+        # would make the screen reader announce the title twice.
+        self.assertNotIn("type banner title reads", content)
         self.assertIn('<span class="usa-sr-only">Warning</span>', content)
         self.assertNotIn('role="region" tabindex="0"', content)
 
@@ -232,5 +234,6 @@ class CalloutBlockAnnouncementTest(TestCase):
         content = self._render(page)
 
         self.assertIn('role="region" tabindex="0"', content)
+        self.assertIn('aria-label="warning type banner title reads Heads Up"', content)
         self.assertNotIn('role="note"', content)
         self.assertNotIn('<span class="usa-sr-only">Warning</span>', content)

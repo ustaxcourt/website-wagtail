@@ -133,7 +133,7 @@
 <div>
   {% with data=block.value %}
   {# Petitioner Experience pages announce callouts like the e-file guide's banner: a note with a hidden type label. #}
-  <div class="styled-callout {{ data.callout_type }}" {% if page.uses_note_callouts %}role="note"{% else %}role="region" tabindex="0"{% endif %} aria-label="{{data.callout_type}} type banner title reads {{ data.heading }}">
+  <div class="styled-callout {{ data.callout_type }}" {% if page.uses_note_callouts %}role="note"{% else %}role="region" tabindex="0" aria-label="{{data.callout_type}} type banner title reads {{ data.heading }}"{% endif %}>
     <div class="callout-items" style="margin-right: 1rem;">
       <span class="callout-icon" aria-hidden="true"></span>
       <div class="callout-content">
