@@ -40,6 +40,9 @@ from .petitioners_help_rules_link import (
 from .petitioners_definitions_button import (
     PetitionersDefinitionsButtonUpdater as PetitionersDefinitionsButtonUpdater,
 )
+from .petitioners_prepare_to_file_efile_link import (
+    PetitionersPrepareToFileEfileLinkUpdater as PetitionersPrepareToFileEfileLinkUpdater,
+)
 from .dawson_how_to_efile_petition import (
     DawsonHowToEfilePetition as DawsonHowToEfilePetition,
 )

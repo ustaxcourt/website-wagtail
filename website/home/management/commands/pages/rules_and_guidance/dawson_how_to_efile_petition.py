@@ -277,22 +277,22 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                         f'refer to the <a href="{document_urls["training_guide"]}">DAWSON Electronic Filing Instructions</a>.</p>'
                         "<p><b>Complete the Petition</b></p>"
                         "<ol>"
-                        "<li>This is the document that explains why you disagree with the Internal Revenue Service (IRS). There are three methods to file the Petiton:"
+                        "<li>This is the document that explains why you disagree with the Internal Revenue Service (IRS). There are three methods to file the Petition:"
                         "<ol>"
-                        "<li>Answer some questions online and have DAWSON create a Petiton document for filing with the Court.</li>"
-                        f'<li>Complete and upload the Court\'s <a href="{document_urls["petition"]}">standard Petiton form</a>.</li>'
-                        f'<li>Upload your own Petiton that complies with the requirements of the <a href="{page_urls["rules"]}">Tax Court Rules of Practice and Procedure</a>.<br/></li>'
+                        "<li>Answer some questions online and have DAWSON create a Petition document for filing with the Court.</li>"
+                        f'<li>Complete and upload the Court\'s <a href="{document_urls["petition"]}">standard Petition form</a>.</li>'
+                        f'<li>Upload your own Petition that complies with the requirements of the <a href="{page_urls["rules"]}">Tax Court Rules of Practice and Procedure</a>.<br/></li>'
                         "</ol>"
                         "</li>"
-                        "<li>If you choose to upload a Petiton:"
+                        "<li>If you choose to upload a Petition:"
                         "<ol>"
-                        "<li>Do NOT put your Social Security number, Taxpayer ID number, or Employee ID number on the Petiton.</li>"
-                        "<li>Do NOT attach any other documents (such as tax returns, copies of receipts, or other types of evidence) to your Petiton.</li>"
+                        "<li>Do NOT put your Social Security number, Taxpayer ID number, or Employee ID number on the Petition.</li>"
+                        "<li>Do NOT attach any other documents (such as tax returns, copies of receipts, or other types of evidence) to your Petition.</li>"
                         "<li>Do NOT include names of minor children or financial account numbers.</li>"
                         "</ol>"
                         "</li>"
                         "</ol>"
-                        f'<p>If you are filing on behalf of a business (this includes a corporation, partnership, or LLC), <a href="{document_urls["corporate_disclosure"]}">Corporate Disclosure Statement (Form 6)</a>.</p>'
+                        f'<p>If you are filing on behalf of a business (this includes a corporation, partnership, or LLC), complete and upload the <a href="{document_urls["corporate_disclosure"]}">Corporate Disclosure Statement (Form 6)</a>.</p>'
                         "<p><b>Upload IRS Notice(s)</b></p>"
                         "<p>If you received one or more Notices from the IRS:</p>"
                         "<ol>"
@@ -302,7 +302,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                         "</ol>"
                         "<p><b>Confirm Your Identity</b></p>"
                         "<ol>"
-                        "<li>You'll be asked to complete and upload a Statement of Taxpayer Identification Number (STIN) form. This document is sent to the IRS to help them identify you, but it's never visible as part of the case record. This is the only document that should contain your Social Security Number (SSN), Taxpayer Identification Number (TIN), or Employee Identification Number (EIN).</li>"
+                        "<li>You'll be asked to complete and upload a Statement of Taxpayer Identification Number (STIN) form. This document is sent to the IRS to help them identify you, but it's never visible as part of the case record. This is the only document that should contain your Social Security Number (SSN), Taxpayer Identification Number (TIN), or Employer Identification Number (EIN).</li>"
                         f'<li>Download and complete the <a href="{document_urls["stin"]}">Statement of Taxpayer Identification Number</a>.</li>'
                         "</ol>"
                         "<p><b>Pay the $60 Filing Fee</b></p>"
@@ -411,7 +411,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                         ),
                         self._faq(
                             "How do I update my contact information in DAWSON?",
-                            "Update your email, mailing address, or phone information through My Account within DAWSON.",
+                            "Update your email through My Account and update mailing address or phone information within each case.",
                             faq_url,
                         ),
                         self._faq(
