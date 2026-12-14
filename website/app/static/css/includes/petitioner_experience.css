@@ -10,11 +10,6 @@
     margin: 32px 0 0 0;
 }
 
-/* On pages where the box ends the content (Guidance), keep the 32px below it before the page footer. */
-.enhanced-page > .rounded-rectangle:last-child {
-    margin-bottom: 32px;
-}
-
 .rounded-rectangle h1 {
     /* The global heading margin (28.14px) used to collapse through the box and show up as the
        space above it; the box's own 32px margin is the gap (Figma). */

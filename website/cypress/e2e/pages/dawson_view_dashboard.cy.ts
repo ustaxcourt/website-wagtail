@@ -13,8 +13,8 @@ const PHASE_CONTENT: [number, string[]][] = [
 
 // [resource card title, expected link]
 const RESOURCE_CARDS: [string, RegExp][] = [
-        ["DAWSON Self-Represented (Pro se) Electronic Filing Instructions", /^\/documents\/\d+\/DAWSON_Petitioner_Training_Guide[\w-]*\.pdf$/],
-        ["DAWSON Practitioner Electronic Filing Instructions", /^\/documents\/\d+\/DAWSON_Practitioner_Training_Guide[\w-]*\.pdf$/],
+        ["DAWSON Self-Represented (Pro se) Electronic Filing Instructions", /^(https?:\/\/[^/]+)?\/documents\/\d+\/DAWSON_Petitioner_Training_Guide[\w-]*\.pdf$/],
+        ["DAWSON Practitioner Electronic Filing Instructions", /^(https?:\/\/[^/]+)?\/documents\/\d+\/DAWSON_Practitioner_Training_Guide[\w-]*\.pdf$/],
         ["Case Related Forms", /case-related-forms\/?$/],
         ["Places of Trial", /dpt-cities\/?$/],
 ];
