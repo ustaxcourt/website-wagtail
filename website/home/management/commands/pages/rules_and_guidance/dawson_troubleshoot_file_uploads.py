@@ -345,14 +345,15 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                     "recommended troubleshooting steps, additional assistance "
                                     "may be required.",
                                     [
-                                        "Review the troubleshooting steps for your specific error "
-                                        "message.",
-                                        "Most upload issues can be resolved by correcting file, "
-                                        "browser, network, or security settings.",
-                                        "Attempt the upload again after making the recommended "
-                                        "changes.",
-                                        "Contact DAWSON Support if the issue continues after "
-                                        "troubleshooting.",
+                                        'Contact <a href="mailto:dawson.support@ustaxcourt.gov">'
+                                        "dawson.support@ustaxcourt.gov</a>. Include detailed "
+                                        "information on how you experienced the error.",
+                                        "If your deadline to file is approaching, you may mail your "
+                                        "document(s) to the Court at the address below. Be sure to "
+                                        "include your case docket number.<br/>"
+                                        "<b>United States Tax Court</b><br/>"
+                                        "<b>400 Second Street, NW</b><br/>"
+                                        "<b>Washington, DC 20217</b>",
                                     ],
                                     lead="Consider the following options:",
                                 ),
