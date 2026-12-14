@@ -200,7 +200,11 @@ h2 a {
     margin-bottom: 0;
 }
 
-body:has(.dawson-efile-guide) .definitions-btn .button-contents {
+/* The sideways Definitions tab is 30px wide but its text plus 12px side padding is 44px, so it
+   pokes 7px past the viewport and adds a horizontal scroll (desktop and tablet). Zero the side
+   padding on every petitioner page; the text stays centered in the tab. */
+body:has(.dawson-efile-guide) .definitions-btn .button-contents,
+body:has(.petitioner-page-heading) .definitions-btn .button-contents {
     padding-right: 0;
     padding-left: 0;
 }
