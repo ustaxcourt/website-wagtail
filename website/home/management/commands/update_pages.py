@@ -1,4 +1,5 @@
 import logging
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from home.management.commands.pages.efiling_and_case_maintenance import (
     efiling_and_case_maintenance_pages_to_update,
@@ -96,6 +97,14 @@ pages_to_update = (
 )
 
 
+def is_sandbox_only(page_class):
+    """One-off data fixes for pages created on the sandboxes are named Sandbox*.
+
+    They rewrite and republish live pages, so they must never run elsewhere.
+    """
+    return page_class.__name__.startswith("Sandbox")
+
+
 def create_file_hash_for_documents():
     """Create file hashes for documents if missing."""
     logger = logging.getLogger(__name__)
@@ -121,6 +130,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         for page_class in pages_to_update:
+            if is_sandbox_only(page_class) and settings.ENVIRONMENT != "sandbox":
+                logging.getLogger(__name__).info(
+                    "Skipping %s: it only runs in the sandbox environment.",
+                    page_class.__name__,
+                )
+                continue
             page_instance = page_class()
             page_instance.run()
 

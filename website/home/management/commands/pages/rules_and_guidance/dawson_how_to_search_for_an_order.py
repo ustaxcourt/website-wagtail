@@ -296,6 +296,18 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
             logger.info(f"Script '{self.SCRIPT_NAME}' already exists. Skipping.")
             return 0
 
+        # An editor's unpublished draft on the placeholder is invisible to the empty-body
+        # check, so defer (without recording the script) rather than publish over it.
+        existing_page = Page.objects.filter(
+            slug="dawson-how-to-search-for-an-order"
+        ).first()
+        if existing_page is not None and existing_page.has_unpublished_changes:
+            logger.warning(
+                "Page 'dawson-how-to-search-for-an-order' has unpublished changes; deferring '%s'.",
+                self.SCRIPT_NAME,
+            )
+            return 0
+
         # Check before recording the script so a missing parent page is retried
         # on the next deploy instead of being permanently marked as run.
         if not Page.objects.filter(slug="dawson-user-guides").exists():

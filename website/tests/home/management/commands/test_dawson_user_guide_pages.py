@@ -180,6 +180,30 @@ class TestDawsonUserGuidePages(TestCase):
                     ExecuteScript.objects.filter(command_name=command_name).exists()
                 )
 
+    def test_run_defers_when_page_has_unpublished_changes(self):
+        for initializer, slug, command_name in DAWSON_PAGES:
+            with self.subTest(initializer=initializer.__name__):
+                initializer().run()
+                ExecuteScript.objects.filter(command_name=command_name).delete()
+                page = PetitionerExperiencePage.objects.get(slug=slug)
+                page.title = "Editor draft"
+                page.save_revision()
+                page.refresh_from_db()
+                self.assertTrue(page.has_unpublished_changes)
+
+                self.assertEqual(initializer().run(), 0)
+
+                # The draft is untouched and nothing is recorded, so a later deploy retries.
+                self.assertFalse(
+                    ExecuteScript.objects.filter(command_name=command_name).exists()
+                )
+                self.assertEqual(
+                    PetitionerExperiencePage.objects.get(slug=slug)
+                    .get_latest_revision_as_object()
+                    .title,
+                    "Editor draft",
+                )
+
     def test_run_only_executes_once(self):
         for initializer, slug, command_name in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
