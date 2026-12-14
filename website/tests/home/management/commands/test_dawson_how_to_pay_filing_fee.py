@@ -1,4 +1,5 @@
 import pytest
+from django.conf import settings
 from taggit.models import Tag
 from wagtail.models import Collection, Locale, Page, Site
 
@@ -183,7 +184,8 @@ def test_run_adds_the_two_resource_cards(user_guides_page):
     assert all(tile["link"][0].block_type == "external_url" for tile in tiles)
     assert tiles[0]["link"][0].value == "https://www.pay.gov/public/form/start/60485840"
     assert "Application_for_Waiver_of_Filing_Fee" in tiles[1]["link"][0].value
-    assert tiles[1]["link"][0].value.startswith("/documents/")
+    # URLBlock rejects relative paths, so the tile is absolute; the rich-text link stays relative.
+    assert tiles[1]["link"][0].value.startswith(settings.BASE_URL + "/documents/")
 
 
 def test_run_populates_the_empty_placeholder_page(home_page, user_guides_page):

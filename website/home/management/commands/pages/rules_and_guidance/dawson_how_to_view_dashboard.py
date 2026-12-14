@@ -1,5 +1,8 @@
 import logging
 import uuid
+from urllib.parse import urljoin
+
+from django.conf import settings
 
 from wagtail.models import Page
 
@@ -139,7 +142,11 @@ class DawsonHowToViewDashboard(PageInitializer):
         document = self.load_document_from_documents_dir(
             subdirectory=None, filename=filename, title=filename
         )
-        return {"type": "external_url", "value": document.url}
+        # URLBlock rejects relative paths, so store the absolute URL (as the e-file guide does).
+        return {
+            "type": "external_url",
+            "value": urljoin(getattr(settings, "BASE_URL", ""), document.url),
+        }
 
     @staticmethod
     def _page_link(slug, fallback_url):
@@ -242,9 +249,11 @@ class DawsonHowToViewDashboard(PageInitializer):
             page.body = [{"type": "detailed_timeline", "value": self.build_timeline()}]
             if not page.resource_cards:
                 page.resource_cards = self.build_resource_cards()
-            page.save_revision().publish()
+            # SideCards are revisioned InlinePanel children: attach before publishing so
+            # the revision keeps the card and an editor's next save doesn't delete it.
             if not page.side_cards.exists():
                 add_need_legal_help_side_card(self, page)
+            page.save_revision().publish()
             return
 
         logger.info(f"Creating the '{self.TITLE}' page.")
@@ -261,8 +270,9 @@ class DawsonHowToViewDashboard(PageInitializer):
                 resource_cards=self.build_resource_cards(),
             )
         )
-        new_page.save_revision().publish()
+        # Attach the card before publishing so the revision includes it.
         add_need_legal_help_side_card(self, new_page)
+        new_page.save_revision().publish()
 
     def run(self):
         """Create or populate the DAWSON How to view the DAWSON dashboard guide."""

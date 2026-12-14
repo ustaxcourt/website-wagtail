@@ -383,8 +383,13 @@ class DawsonHowToSearchForAnOpinion(PageInitializer):
             return 0
 
     def _run_once(self, command_name, action):
-        if ExecuteScript.command_exists(command_name):
-            logger.info("Script '%s' already exists. Skipping.", command_name)
+        # Only a successful run counts: a FAILURE record must be retried on the next deploy.
+        if ExecuteScript.objects.filter(
+            command_name=command_name,
+            execution_type="ONETIME",
+            execution_status="SUCCESS",
+        ).exists():
+            logger.info("Script '%s' already succeeded. Skipping.", command_name)
             return False
 
         script_entry = ExecuteScript.create_script(command_name)

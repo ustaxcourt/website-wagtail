@@ -308,8 +308,13 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
 
     def _run_once(self, command_name, action, precheck=None):
         """Runs action once per environment; returns False if it already ran."""
-        if ExecuteScript.command_exists(command_name):
-            logger.info(f"Script '{command_name}' already exists. Skipping.")
+        # Only a successful run counts: a FAILURE record must be retried on the next deploy.
+        if ExecuteScript.objects.filter(
+            command_name=command_name,
+            execution_type="ONETIME",
+            execution_status="SUCCESS",
+        ).exists():
+            logger.info(f"Script '{command_name}' already succeeded. Skipping.")
             return False
 
         if precheck:

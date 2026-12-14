@@ -440,3 +440,33 @@ class TestDawsonUserGuidePages(TestCase):
         self.assertEqual(len(page.body), 1)
         self.assertEqual(page.body[0].block_type, "detailed_timeline")
         self.assertTrue(page.live)
+
+
+class TestFailedRunsRetry(TestCase):
+    """A FAILURE record must not block the next deploy from retrying the step."""
+
+    def test_opinion_and_contact_info_only_skip_successful_runs(self):
+        for initializer in (
+            DawsonHowToSearchForAnOpinion,
+            DawsonHowToUpdateContactInfo,
+        ):
+            with self.subTest(initializer=initializer.__name__):
+                name = f"retry-check-{initializer.__name__}"
+                calls = []
+
+                ExecuteScript.create_script(name, execution_status="FAILURE")
+                self.assertTrue(
+                    initializer()._run_once(name, lambda: calls.append(1)),
+                )
+                self.assertEqual(calls, [1])
+                self.assertTrue(
+                    ExecuteScript.objects.filter(
+                        command_name=name, execution_status="SUCCESS"
+                    ).exists()
+                )
+
+                # Once it has succeeded it is skipped.
+                self.assertFalse(
+                    initializer()._run_once(name, lambda: calls.append(2)),
+                )
+                self.assertEqual(calls, [1])

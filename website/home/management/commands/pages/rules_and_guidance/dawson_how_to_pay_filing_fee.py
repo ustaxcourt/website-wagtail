@@ -1,6 +1,9 @@
 import logging
 import uuid
 from html import escape
+from urllib.parse import urljoin
+
+from django.conf import settings
 
 from wagtail.models import Page
 
@@ -74,13 +77,17 @@ class DawsonHowToPayFilingFee(PageInitializer):
             f'<embed alt="{alt}" embedtype="image" format="fullwidth" id="{image.id}"/>'
         )
 
-    def _waiver_url(self):
-        """The uploaded waiver form, so the link stays in this environment."""
+    def _waiver_path(self):
+        """The uploaded waiver form's path, so the link stays in this environment."""
         return self.load_document_from_documents_dir(
             subdirectory=None,
             filename=self.WAIVER_FILENAME,
             title=self.WAIVER_FILENAME,
         ).url
+
+    def _waiver_url(self):
+        """Absolute URL for the resource tile: URLBlock rejects relative paths."""
+        return urljoin(getattr(settings, "BASE_URL", ""), self._waiver_path())
 
     @staticmethod
     def _phase(title, instructions, bubble_content="number"):
@@ -99,8 +106,10 @@ class DawsonHowToPayFilingFee(PageInitializer):
         }
 
     def build_timeline(self):
-        waiver_url = self._waiver_url()
-        waiver_link = f'<a href="{waiver_url}">Application for Waiver of Filing Fee</a>'
+        waiver_path = self._waiver_path()
+        waiver_link = (
+            f'<a href="{waiver_path}">Application for Waiver of Filing Fee</a>'
+        )
 
         introduction = (
             f'<p>The Court uses <a href="{escape(PAY_GOV_AGENCY_FORMS_URL)}">pay.gov</a> for '
