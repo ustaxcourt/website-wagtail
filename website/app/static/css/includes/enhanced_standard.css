@@ -7,6 +7,11 @@
     margin-bottom: 32px;
 }
 
+/* The page's 48px bottom padding is the gap to the footer; don't stack the 32px on top of it. */
+.enhanced-page.enhanced-page.grid-container > :last-child {
+    margin-bottom: 0;
+}
+
 .enhanced-page.grid-container .accordion-block:has(~ .accordion-block) {
     margin-bottom: 18px;
 }
@@ -25,10 +30,6 @@
     padding-left: 32px;
     padding-right: 32px;
     margin-bottom: 0px;
-}
-
-.enhanced-page.grid-container.petitioners-guidance-page {
-    padding-bottom: 0;
 }
 
 .enhanced-page.grid-container > hr {
