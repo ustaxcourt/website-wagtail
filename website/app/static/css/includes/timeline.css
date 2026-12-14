@@ -308,7 +308,11 @@
 }
 
 .material-symbols-outlined.detailed-timeline-accordion-content-helpful-information-header-icon {
-    font-size: 20px;
+    font-size: 16px;
+}
+
+.material-symbols-outlined.detailed-timeline-accordion-content-helpful-information-item-icon {
+    font-size: 16px;
 }
 
 .detailed-timeline-accordion-content-helpful-information-items {
