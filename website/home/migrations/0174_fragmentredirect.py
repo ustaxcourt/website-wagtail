@@ -8,7 +8,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("home", "0171_migrate_show_info_icon_to_bubble_content"),
+        ("home", "0173_update_petitioner_timeline_print_button_text"),
         ("wagtailcore", "0097_baselogentry_uuid_action_timestamp_indexes"),
     ]
 
