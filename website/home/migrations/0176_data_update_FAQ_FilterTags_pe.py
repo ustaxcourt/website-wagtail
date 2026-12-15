@@ -39,8 +39,9 @@ def replace_existing_tags(apps, schema_editor):
         filtertag_list = FAQFilterTag.objects.filter(name=old_name)
         if filtertag_list is not None:
             filtertag = filtertag_list.first()
-            filtertag.name = new_name
-            filtertag.save()
+            if filtertag is not None:
+                filtertag.name = new_name
+                filtertag.save()
 
 
 class Migration(migrations.Migration):
