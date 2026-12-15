@@ -312,6 +312,14 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
         new_page.save_revision().publish()
 
     def run(self):
+        existing_page = Page.objects.filter(slug=self.SLUG).first()
+        if existing_page and existing_page.has_unpublished_changes:
+            logger.warning(
+                "Page '%s' has unpublished changes; deferring initializer updates.",
+                self.SLUG,
+            )
+            return 0
+
         script_and_function_list = [
             (self.SCRIPT_NAME, self.create),
             (
