@@ -45,7 +45,7 @@ def replace_existing_tags(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("home", "0173_update_petitioner_timeline_print_button_text"),
+        ("home", "0175_alter_enhancedstandardpage_show_floating_definitions_button"),
     ]
 
     operations = [migrations.RunPython(update_filter_tags, migrations.RunPython.noop)]
