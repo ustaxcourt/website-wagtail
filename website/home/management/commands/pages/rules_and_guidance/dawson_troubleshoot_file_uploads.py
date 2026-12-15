@@ -19,23 +19,6 @@ HIDE_TITLE_COMMAND_NAME = (
 RESTORE_BODY_COMMAND_NAME = (
     "WAG-1484: Restore missing timeline body on How to troubleshoot file upload errors"
 )
-PDF_ICON_FILENAME = "PDF_icon.svg"
-
-# (title, link) for the Resources column, in display order.
-troubleshoot_file_uploads_resources = [
-    (
-        "Adobe Convert files to PDFs User Guide",
-        "https://helpx.adobe.com/acrobat/desktop/create-documents/create-pdfs/convert-to-pdf.html",
-    ),
-    (
-        "Adobe Combine files into one PDF User Guide",
-        "https://helpx.adobe.com/acrobat/desktop/edit-documents/combine-files/combine-files.html",
-    ),
-    (
-        "Adobe Remove passwords from PDF User Guide",
-        "https://helpx.adobe.com/acrobat/desktop/protect-documents/protect-with-passwords/remove-passwords-from-pdfs.html",
-    ),
-]
 
 # Same images (and titles) as the DAWSON FAQs page, so existing uploads are reused.
 troubleshoot_file_uploads_images = [
