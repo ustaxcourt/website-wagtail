@@ -19,6 +19,7 @@ HIDE_TITLE_COMMAND_NAME = (
 RESTORE_BODY_COMMAND_NAME = (
     "WAG-1484: Restore missing timeline body on How to troubleshoot file upload errors"
 )
+
 # Same images (and titles) as the DAWSON FAQs page, so existing uploads are reused.
 troubleshoot_file_uploads_images = [
     {
@@ -252,7 +253,7 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                             _phase(
                                 "Error Message #4: There is a problem with this file",
                                 _options(
-                                    "DAWSON encountered an issue while processing the uploaded "
+                                    "DAWSON could not upload the selected "
                                     "document. This may be related to the file itself or the "
                                     "browser being used.",
                                     [
@@ -276,6 +277,8 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                 "<p>If you signed your document electronically using a program "
                                 "such as Adobe Acrobat, the file may have been automatically saved "
                                 "as a read-only or secured document. DAWSON cannot accept encrypted "
+                                "or password-protected PDF files.</p>"
+                                "<p>Review the document for a "
                                 "or password-protected PDF files.</p>"
                                 "<p>Review the document for a "
                                 '"(SECURED)" banner or security settings before attempting to '
@@ -323,14 +326,15 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                     "recommended troubleshooting steps, additional assistance "
                                     "may be required.",
                                     [
-                                        "Review the troubleshooting steps for your specific error "
-                                        "message.",
-                                        "Most upload issues can be resolved by correcting file, "
-                                        "browser, network, or security settings.",
-                                        "Attempt the upload again after making the recommended "
-                                        "changes.",
-                                        "Contact DAWSON Support if the issue continues after "
-                                        "troubleshooting.",
+                                        'Contact <a href="mailto:dawson.support@ustaxcourt.gov">'
+                                        "dawson.support@ustaxcourt.gov</a>. Include detailed "
+                                        "information on how you experienced the error.",
+                                        "If your deadline to file is approaching, you may mail your "
+                                        "document(s) to the Court at the address below. Be sure to "
+                                        "include your case docket number.<br/>"
+                                        "<b>United States Tax Court</b><br/>"
+                                        "<b>400 Second Street, NW</b><br/>"
+                                        "<b>Washington, DC 20217</b>",
                                     ],
                                     lead="Consider the following options:",
                                 ),
