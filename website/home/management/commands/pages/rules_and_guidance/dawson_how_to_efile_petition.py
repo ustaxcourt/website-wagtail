@@ -411,7 +411,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                         ),
                         self._faq(
                             "How do I update my contact information in DAWSON?",
-                            "Update your email through My Account and update mailing address or phone information within each case.",
+                            "Update your email, mailing address, or phone information through My Account within DAWSON.",
                             faq_url,
                         ),
                         self._faq(
