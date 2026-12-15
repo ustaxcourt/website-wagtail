@@ -5,8 +5,11 @@
     background: #F1F9FC;
     border-left: 8px solid #07648D;
     padding-left: 1rem;
-    margin: 1.5rem 0;
+    margin: 1.5rem 0 0 0;
     border-radius: 0px;
+  }
+  .styled-callout:focus:not(:focus-visible) {
+    outline: none;
   }
   .styled-callout.info {
     background-color: #e7f6f8;
@@ -129,12 +132,15 @@
 
 <div>
   {% with data=block.value %}
-  <div class="styled-callout {{ data.callout_type }}">
+  {# Petitioner Experience pages announce callouts like the e-file guide's banner: a note with a hidden type label. #}
+  <div class="styled-callout {{ data.callout_type }}" {% if page.uses_note_callouts %}role="note"{% else %}role="region" tabindex="0" aria-label="{{data.callout_type}} type banner title reads {{ data.heading }}"{% endif %}>
     <div class="callout-items" style="margin-right: 1rem;">
       <span class="callout-icon" aria-hidden="true"></span>
       <div class="callout-content">
-        <h3 class="callout-title" aria-label="{{ data.callout_type|capfirst }} type callout reads: {{ data.heading }}">{{ data.heading }}</h3>
-        <p>{{ data.text }}</p>
+        {% if page.uses_note_callouts %}<span class="usa-sr-only">{{ data.callout_type|capfirst }}</span>{% endif %}
+        <h3 class="callout-title">{{ data.heading }}</h3>
+        {# The rich text already renders its own <p> elements, so no wrapping <p> (that nested paragraphs). #}
+        <div class="callout-text">{{ data.text }}</div>
       </div>
     </div>
   </div>

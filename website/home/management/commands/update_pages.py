@@ -1,4 +1,5 @@
 import logging
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from home.management.commands.pages.efiling_and_case_maintenance import (
     efiling_and_case_maintenance_pages_to_update,
@@ -31,6 +32,8 @@ from home.management.commands.pages.rules_and_guidance import (
     PetitionersTimelinePageInitializer,
     PetitionersHelpPageInitializer,
     PetitionersHelpRulesLinkUpdater,
+    PetitionersDefinitionsButtonUpdater,
+    PetitionersPrepareToFileEfileLinkUpdater,
     DawsonHowToEfilePetition,
     DawsonHowToPayFilingFee,
     DawsonTroubleshootFileUploads,
@@ -42,6 +45,17 @@ from home.management.commands.pages.rules_and_guidance import (
 )
 from home.management.commands.redirects.petitioners_redirect_initializer import (
     PetitionersRedirectInitializer,
+)
+
+from home.management.commands.pages.rules_and_guidance.sandbox_dawson_guides_fixup import (
+    SandboxDawsonGuidesFixup,
+)
+from home.management.commands.pages.rules_and_guidance.sandbox_review_fixes_fixup import (
+    SandboxOpinionIntroFixup,
+    SandboxDawsonLogoIconFixup,
+    SandboxRevertDawsonLogoIconFixup,
+    SandboxResetTroubleshootPage,
+    SandboxReviewFixesFixup,
 )
 
 # Ensure Home Page is initialized first
@@ -62,8 +76,11 @@ pages_to_update = (
         PetitionersTimelinePageInitializer,
         PetitionersHelpPageInitializer,
         PetitionersHelpRulesLinkUpdater,
+        PetitionersDefinitionsButtonUpdater,
+        PetitionersPrepareToFileEfileLinkUpdater,
         DawsonHowToEfilePetition,
         DawsonHowToPayFilingFee,
+        SandboxResetTroubleshootPage,
         DawsonTroubleshootFileUploads,
         DawsonHowToSearchForACase,
         DawsonHowToSearchForAnOrder,
@@ -71,10 +88,23 @@ pages_to_update = (
         DawsonHowToUpdateContactInfo,
         DawsonHowToViewDashboard,
         DawsonUserGuidesPageInitializer,
+        SandboxDawsonGuidesFixup,
+        SandboxReviewFixesFixup,
+        SandboxOpinionIntroFixup,
+        SandboxDawsonLogoIconFixup,
+        SandboxRevertDawsonLogoIconFixup,
     ]
     + [PetitionersRedirectInitializer]
     + [NavigationRibbonUpdater]
 )
+
+
+def is_sandbox_only(page_class):
+    """One-off data fixes for pages created on the sandboxes are named Sandbox*.
+
+    They rewrite and republish live pages, so they must never run elsewhere.
+    """
+    return page_class.__name__.startswith("Sandbox")
 
 
 def create_file_hash_for_documents():
@@ -102,6 +132,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         for page_class in pages_to_update:
+            if is_sandbox_only(page_class) and settings.ENVIRONMENT != "sandbox":
+                logging.getLogger(__name__).info(
+                    "Skipping %s: it only runs in the sandbox environment.",
+                    page_class.__name__,
+                )
+                continue
             page_instance = page_class()
             page_instance.run()
 
