@@ -82,13 +82,12 @@
         <hr />
         {% for q in block.value.questions %}
             <div class="question-answer-block">
-                <h3>
-                    <a href="#{{ q.anchortag }}">
-                        <div class="fa-solid fa-bookmark bookmark"
-                             id="{{ q.anchortag }}"
-                             aria-hidden="true"></div>
-                        {{ q.question }}
+                {# No exposed link in the heading: VoiceOver would announce it instead of the heading level. #}
+                <h3 id="{{ q.anchortag }}" tabindex="0">
+                    <a href="#{{ q.anchortag }}" tabindex="-1" aria-hidden="true">
+                        <div class="fa-solid fa-bookmark bookmark"></div>
                     </a>
+                    {{ q.question }}
                 </h3>
             </div>
             <div>{{ q.answer|richtext }}</div>
