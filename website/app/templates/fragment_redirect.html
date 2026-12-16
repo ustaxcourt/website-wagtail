@@ -4,17 +4,14 @@ Interstitial for a FragmentRedirect (home/models/snippets/fragment_redirect.py),
 served by home.middleware.FragmentRedirectMiddleware at an old path that would
 otherwise 404. The script runs in <head>, before the page draws: it reads the
 URL's #fragment (which never reaches the server) and replaces the location with
-that fragment's target, or the fallback. Without JavaScript, the <noscript>
-refresh goes to the fallback.
+that fragment's target, or the fallback. Without JavaScript the page stays and
+lists every target, since the server never sees the fragment.
 {% endcomment %}
 {% block title %}This page has moved{% endblock %}
 {% block extra_css %}
     <meta name="robots" content="noindex">
     {% if fallback_url %}
         <link rel="canonical" href="{{ fallback_absolute_url }}">
-        <noscript>
-            <meta http-equiv="refresh" content="0;url={{ fallback_url }}">
-        </noscript>
     {% endif %}
     {{ redirect_data|json_script:"fragment-redirect" }}
     <script>
@@ -44,7 +41,22 @@ refresh goes to the fallback.
             <h1>This page has moved</h1>
             {% if fallback_url %}
                 <p>
-                    You should be taken to the new page automatically. If not, <a href="{{ fallback_url }}">go to {{ fallback_title }}</a>.
+                    The address you entered has moved to a new page. Which new page depends on the
+                    part of the address after the <code>#</code>, which only your browser can see.
+                    With JavaScript turned on, you are sent there automatically. If you are not,
+                    use the link that matches the end of the address you entered.
+                </p>
+                {% if rule_links %}
+                    <ul>
+                        {% for link in rule_links %}
+                            <li>
+                                <code>#{{ link.fragment }}</code>: <a href="{{ link.url }}">{{ link.label }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <p>
+                    Any other address, or one with nothing after the <code>#</code>: <a href="{{ fallback_url }}">{{ fallback_title }}</a>.
                 </p>
             {% else %}
                 <p>

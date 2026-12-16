@@ -45,6 +45,7 @@ class FragmentRedirectMiddleware:
                 "fallback_title": (
                     redirect.fallback_page.title if redirect.fallback_page else ""
                 ),
+                "rule_links": redirect.rule_links(request),
                 "redirect_data": {
                     "fallback": fallback_url,
                     "rules": redirect.rule_urls(request),

@@ -9,8 +9,9 @@ Instead, when ``/old-path`` would otherwise 404, FragmentRedirectMiddleware
 serves a small interstitial page there (templates/fragment_redirect.html). Its
 script reads the fragment in the browser and replaces the location with the
 matching rule's target (a page on this site, or any external URL), or with
-the fallback when the fragment is empty or unknown. Without JavaScript, a <noscript> meta refresh sends visitors to the
-fallback.
+the fallback when the fragment is empty or unknown. Without JavaScript the page
+stays put and lists where each fragment goes, because the server can't tell
+which one the visitor wanted.
 
 Redirects are kept in one central list (a snippet) rather than on pages, so
 they're easy to review and delete once old links no longer matter.
@@ -198,6 +199,21 @@ class FragmentRedirect(ClusterableModel):
                 urls[rule.fragment] = url
         return urls
 
+    def rule_links(self, request=None):
+        """Every rule whose target still exists, as fragment, URL and label."""
+        links = []
+        for rule in self.rules.all():
+            url = rule.target_url(request)
+            if url:
+                links.append(
+                    {
+                        "fragment": rule.fragment,
+                        "url": url,
+                        "label": rule.target_label(),
+                    }
+                )
+        return links
+
     def live_page_at_old_path(self):
         """The live page currently served at old_path on the default site, if any."""
         site = (
@@ -324,6 +340,12 @@ class FragmentRedirectRule(Orderable):
             )
         if errors:
             raise ValidationError(errors)
+
+    def target_label(self):
+        """Link text for the target: the page's title, or the external URL."""
+        if self.external_url:
+            return self.external_url
+        return self.target_page.title if self.target_page else ""
 
     def target_url(self, request=None):
         """The external URL if set, otherwise the target page's URL and anchor."""

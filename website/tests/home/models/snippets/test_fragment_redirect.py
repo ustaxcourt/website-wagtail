@@ -317,7 +317,9 @@ class TestMiddleware:
         assert response.status_code == 200
         assert '<meta name="robots" content="noindex">' in html
         assert '<link rel="canonical" href="http://testserver/dawson/">' in html
-        assert '<meta http-equiv="refresh" content="0;url=/dawson/">' in html
+        # No meta refresh: it would send visitors without JavaScript to the
+        # fallback before they could see the list of targets.
+        assert 'http-equiv="refresh"' not in html
         data = re.search(
             r'<script id="fragment-redirect" type="application/json">(.*?)</script>',
             html,
@@ -326,6 +328,16 @@ class TestMiddleware:
             "fallback": "/dawson/",
             "rules": {"FAQS1": "/help/#FAQ2", "START3": TODAYS_ORDERS},
         }
+
+    def test_interstitial_lists_every_target_for_visitors_without_javascript(
+        self, client, redirect
+    ):
+        html = client.get("/dawson-faqs-case-management/").content.decode()
+        assert "<code>#FAQS1</code>" in html
+        assert '<a href="/help/#FAQ2">Help</a>' in html
+        assert "<code>#START3</code>" in html
+        assert f'<a href="{TODAYS_ORDERS}">{TODAYS_ORDERS}</a>' in html
+        assert '<a href="/dawson/">Dawson</a>' in html
 
     @pytest.mark.parametrize(
         "path", ["/dawson-faqs-case-management", "/DAWSON-FAQS-Case-Management/"]
