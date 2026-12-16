@@ -4,7 +4,7 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.db import models
 from wagtail import blocks
-from wagtail.models import Page
+from wagtail.models import Locale, Page
 
 from home.models.pages.petitioner_experience import (
     PageSelectorBlock,
@@ -23,6 +23,45 @@ def test_floating_definitions_button_is_on_by_default():
     page = PetitionerExperiencePage(title="Test", slug="test")
 
     assert page.show_floating_definitions_button is True
+
+
+def test_floating_definitions_button_can_be_set_off_explicitly():
+    page = PetitionerExperiencePage(
+        title="Test", slug="test", show_floating_definitions_button=False
+    )
+
+    assert page.show_floating_definitions_button is False
+
+
+@pytest.mark.django_db
+def test_saved_floating_definitions_button_value_survives_reload(
+    home_page_for_definitions,
+):
+    page = PetitionerExperiencePage(
+        title="Off", slug="off", show_floating_definitions_button=False
+    )
+    home_page_for_definitions.add_child(instance=page)
+
+    reloaded = PetitionerExperiencePage.objects.get(pk=page.pk)
+
+    assert reloaded.show_floating_definitions_button is False
+
+
+@pytest.fixture
+def home_page_for_definitions():
+    Locale.objects.get_or_create(language_code="en")
+    root = Page.get_first_root_node() or Page.add_root(title="Root", slug="root")
+    home = Page(title="Home", slug="home-definitions")
+    root.add_child(instance=home)
+    return home
+
+
+def test_other_enhanced_pages_leave_the_floating_definitions_button_off():
+    from home.models import EnhancedStandardPage
+
+    page = EnhancedStandardPage(title="Test", slug="test")
+
+    assert page.show_floating_definitions_button is False
 
 
 def make_page(breadcrumb_title="", page_block=None):

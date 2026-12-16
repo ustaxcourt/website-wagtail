@@ -161,6 +161,20 @@ class PetitionerExperiencePage(EnhancedStandardPage):
         index.SearchField("introductory_text"),
     ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # EnhancedStandardPage leaves the floating Definitions button off, and a
+        # child model can't change a parent's field default, so turn it on here
+        # for new Petitioner Experience pages (editors' "add page" form and
+        # initializers). Pages loaded from the database are positional-arg
+        # instances and keep their saved value, as does an explicit kwarg.
+        if (
+            self._state.adding
+            and not args
+            and "show_floating_definitions_button" not in kwargs
+        ):
+            self.show_floating_definitions_button = True
+
     def clean(self):
         super().clean()
         breadcrumb = self.breadcrumb[0] if self.breadcrumb else None
