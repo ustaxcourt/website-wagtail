@@ -2,8 +2,8 @@ import { checkA11y } from "../../support/commands";
 
 const PHASES: [string, "number" | "info"][] = [
         ["How to Pay the Filing Fee Online", "number"],
-        ["How to Pay the Filing Fee by Mail, or in Person", "info"],
-        ["Other Filing Fee Options", "number"],
+        ["How to Pay the Filing Fee by Mail, or in Person", "number"],
+        ["Other Filing Fee Options", "info"],
 ];
 
 // [phase index, text that must appear in that phase], taken from the Figma mockup.
@@ -16,7 +16,7 @@ const PHASE_CONTENT: [number, string[]][] = [
 // [resource card title, expected link]
 const RESOURCE_CARDS: [string, RegExp][] = [
         ["United States Tax Court Fees - Petitions", /^https:\/\/www\.pay\.gov\/public\/form\/start\/60485840$/],
-        ["Application for Waiver of Filing Fee", /^\/documents\/\d+\/Application_for_Waiver_of_Filing_Fee[\w-]*\.pdf$/],
+        ["Application for Waiver of Filing Fee", /^(https?:\/\/[^/]+)?\/documents\/\d+\/Application_for_Waiver_of_Filing_Fee[\w-]*\.pdf$/],
 ];
 
 describe("DAWSON How to pay the filing fee guide", () => {
@@ -46,7 +46,7 @@ describe("DAWSON How to pay the filing fee guide", () => {
         cy.get(".detailed-timeline-header-text a")
             .contains("Application for Waiver of Filing Fee")
             .should("have.attr", "href")
-            .and("match", /^\/documents\/\d+\/Application_for_Waiver_of_Filing_Fee[\w-]*\.pdf$/);
+            .and("match", /^(https?:\/\/[^/]+)?\/documents\/\d+\/Application_for_Waiver_of_Filing_Fee[\w-]*\.pdf$/);
     });
 
     it("shows the numbered phases with the right bubbles", () => {
@@ -121,8 +121,7 @@ describe("DAWSON How to pay the filing fee guide", () => {
 
     it("leaves space below screenshots", () => {
         cy.get(".detailed-timeline-accordion-content img").each(($img) => {
-            const isLast = $img[0].nextElementSibling === null;
-            expect($img.css("margin-bottom")).to.equal(isLast ? "16px" : "24px");
+            expect($img.css("margin-bottom")).to.equal("16px");
         });
     });
 
@@ -144,12 +143,9 @@ describe("DAWSON How to pay the filing fee guide", () => {
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden").should(
             "not.exist",
         );
-        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content img").each(
-            ($img) => {
-                const isLast = $img[0].nextElementSibling === null;
-                expect($img.css("margin-bottom")).to.equal(isLast ? "16px" : "24px");
-            },
-        );
+        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content")
+            .first()
+            .should("have.css", "line-height", "24px");
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 

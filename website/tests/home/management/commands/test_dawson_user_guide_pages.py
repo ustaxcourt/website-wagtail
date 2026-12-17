@@ -1,3 +1,5 @@
+import re
+
 from django.test import TestCase
 from django.template.loader import render_to_string
 from taggit.models import Tag
@@ -40,12 +42,12 @@ DAWSON_PAGES = [
     (
         DawsonHowToEfilePetition,
         "dawson-how-to-e-file-a-petition",
-        "WAG-1450: Populate e-file Petition guide timeline and instructions",
+        "WAG-1450: Populate e-file petition guide timeline and instructions",
     ),
     (
         DawsonHowToPayFilingFee,
         "dawson-how-to-pay-filing-fee",
-        "WAG-1442: Populate How to pay the filing fee guide",
+        "WAG-1442: Populate How to pay the filing fee guide (with correct bubbles)",
     ),
     (
         DawsonTroubleshootFileUploads,
@@ -55,12 +57,12 @@ DAWSON_PAGES = [
     (
         DawsonHowToSearchForACase,
         "dawson-how-to-search-for-a-case",
-        "WAG-1444: Populate How to search for a case guide",
+        "WAG-1444: Populate How to search for a case guide with updated DAWSON icon",
     ),
     (
         DawsonHowToSearchForAnOrder,
         "dawson-how-to-search-for-an-order",
-        "WAG-1445: Populate How to search for an order guide",
+        "WAG-1445: Populate How to search for an order guide with updated DAWSON icon",
     ),
     (
         DawsonHowToSearchForAnOpinion,
@@ -104,6 +106,13 @@ class TestDawsonUserGuidePages(TestCase):
             title="DAWSON User Guides", slug="dawson-user-guides"
         )
         home_page.add_child(instance=self.user_guides_page)
+        home_page.add_child(
+            instance=Page(
+                title="Prepare to File",
+                slug="petitioners-prepare-to-file",
+            )
+        )
+        home_page.add_child(instance=Page(title="DAWSON", slug="dawson"))
 
         # Most DAWSON pages attach this navigation ribbon.
         NavigationRibbon.objects.create(name="Guidance for Petitioners Ribbon")
@@ -114,6 +123,22 @@ class TestDawsonUserGuidePages(TestCase):
         ):
             for filename in guide.DOCUMENT_FILENAMES.values():
                 for tag_name in get_tags_for_document(filename):
+                    Tag.objects.get_or_create(name=tag_name)
+
+        for filename in DawsonHowToEfilePetition.IMAGE_FILENAMES.values():
+            for tag_name in get_tags_for_document(filename):
+                Tag.objects.get_or_create(name=tag_name)
+
+        for (
+            _,
+            icon_filename,
+            target_type,
+            target,
+        ) in DawsonHowToEfilePetition.RESOURCE_CARDS:
+            for tag_name in get_tags_for_document(icon_filename):
+                Tag.objects.get_or_create(name=tag_name)
+            if target_type == "document":
+                for tag_name in get_tags_for_document(target):
                     Tag.objects.get_or_create(name=tag_name)
 
     def test_registered_only_in_update_pages(self):
@@ -143,6 +168,31 @@ class TestDawsonUserGuidePages(TestCase):
                 script = ExecuteScript.objects.get(command_name=command_name)
                 self.assertEqual(script.execution_status, "SUCCESS")
 
+    def test_guide_text_has_no_unbalanced_paragraph_tags(self):
+        """A closing </p> with no opening <p> renders as loose inline text."""
+
+        def unbalanced(node, found):
+            if isinstance(node, dict):
+                for value in node.values():
+                    unbalanced(value, found)
+            elif isinstance(node, list):
+                for value in node:
+                    unbalanced(value, found)
+            elif isinstance(node, str):
+                opened = len(re.findall(r"<p[\s>]", node))
+                closed = node.count("</p>")
+                if opened != closed:
+                    found.append(f"{opened} <p> vs {closed} </p>: {node[:80]!r}")
+
+        for initializer, slug, _ in DAWSON_PAGES:
+            with self.subTest(initializer=initializer.__name__):
+                initializer().run()
+
+                found = []
+                body = PetitionerExperiencePage.objects.get(slug=slug).body
+                unbalanced(body.get_prep_value(), found)
+                self.assertEqual(found, [])
+
     def test_run_raises_without_recording_when_user_guides_page_missing(self):
         self.user_guides_page.delete()
 
@@ -155,6 +205,30 @@ class TestDawsonUserGuidePages(TestCase):
                 self.assertFalse(Page.objects.filter(slug=slug).exists())
                 self.assertFalse(
                     ExecuteScript.objects.filter(command_name=command_name).exists()
+                )
+
+    def test_run_defers_when_page_has_unpublished_changes(self):
+        for initializer, slug, command_name in DAWSON_PAGES:
+            with self.subTest(initializer=initializer.__name__):
+                initializer().run()
+                ExecuteScript.objects.filter(command_name=command_name).delete()
+                page = PetitionerExperiencePage.objects.get(slug=slug)
+                page.title = "Editor draft"
+                page.save_revision()
+                page.refresh_from_db()
+                self.assertTrue(page.has_unpublished_changes)
+
+                self.assertEqual(initializer().run(), 0)
+
+                # The draft is untouched and nothing is recorded, so a later deploy retries.
+                self.assertFalse(
+                    ExecuteScript.objects.filter(command_name=command_name).exists()
+                )
+                self.assertEqual(
+                    PetitionerExperiencePage.objects.get(slug=slug)
+                    .get_latest_revision_as_object()
+                    .title,
+                    "Editor draft",
                 )
 
     def test_run_only_executes_once(self):
@@ -393,3 +467,33 @@ class TestDawsonUserGuidePages(TestCase):
         self.assertEqual(len(page.body), 1)
         self.assertEqual(page.body[0].block_type, "detailed_timeline")
         self.assertTrue(page.live)
+
+
+class TestFailedRunsRetry(TestCase):
+    """A FAILURE record must not block the next deploy from retrying the step."""
+
+    def test_opinion_and_contact_info_only_skip_successful_runs(self):
+        for initializer in (
+            DawsonHowToSearchForAnOpinion,
+            DawsonHowToUpdateContactInfo,
+        ):
+            with self.subTest(initializer=initializer.__name__):
+                name = f"retry-check-{initializer.__name__}"
+                calls = []
+
+                ExecuteScript.create_script(name, execution_status="FAILURE")
+                self.assertTrue(
+                    initializer()._run_once(name, lambda: calls.append(1)),
+                )
+                self.assertEqual(calls, [1])
+                self.assertTrue(
+                    ExecuteScript.objects.filter(
+                        command_name=name, execution_status="SUCCESS"
+                    ).exists()
+                )
+
+                # Once it has succeeded it is skipped.
+                self.assertFalse(
+                    initializer()._run_once(name, lambda: calls.append(2)),
+                )
+                self.assertEqual(calls, [1])

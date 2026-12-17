@@ -53,6 +53,10 @@
     position: relative;
 }
 
+:where(.petitioner-experience-page) .detailed-timeline-phase:last-child {
+    margin-bottom: 0;
+}
+
 .detailed-timeline-accordion-block {
     word-wrap: break-word;
     border: 1px solid var(--theme-color-base-lighter);
@@ -246,6 +250,15 @@
     color: black;
 }
 
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content a {
+    color: var(--color-link);
+}
+
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content a:hover,
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content-your-tasks-items a:hover {
+    color: var(--color-link-hover);
+}
+
 .dawson-efile-guide .detailed-timeline-accordion-content p,
 .dawson-efile-guide .detailed-timeline-accordion-content ul,
 .dawson-efile-guide .detailed-timeline-accordion-content a,
@@ -296,6 +309,10 @@
 .detailed-timeline-accordion-content-your-tasks-items a {
     color: inherit;
     font-weight: inherit;
+}
+
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content-your-tasks-items a {
+    color: var(--color-link);
 }
 
 .detailed-timeline-accordion-content-helpful-information-header {

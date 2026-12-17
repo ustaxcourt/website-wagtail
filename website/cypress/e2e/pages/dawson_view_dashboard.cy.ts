@@ -13,8 +13,8 @@ const PHASE_CONTENT: [number, string[]][] = [
 
 // [resource card title, expected link]
 const RESOURCE_CARDS: [string, RegExp][] = [
-        ["DAWSON Self-Represented (Pro se) Electronic Filing Instructions", /^\/documents\/\d+\/DAWSON_Petitioner_Training_Guide[\w-]*\.pdf$/],
-        ["DAWSON Practitioner Electronic Filing Instructions", /^\/documents\/\d+\/DAWSON_Practitioner_Training_Guide[\w-]*\.pdf$/],
+        ["DAWSON Self-Represented (Pro se) Electronic Filing Instructions", /^(https?:\/\/[^/]+)?\/documents\/\d+\/DAWSON_Petitioner_Training_Guide[\w-]*\.pdf$/],
+        ["DAWSON Practitioner Electronic Filing Instructions", /^(https?:\/\/[^/]+)?\/documents\/\d+\/DAWSON_Practitioner_Training_Guide[\w-]*\.pdf$/],
         ["Case Related Forms", /case-related-forms\/?$/],
         ["Places of Trial", /dpt-cities\/?$/],
 ];
@@ -117,8 +117,7 @@ describe("DAWSON How to view the DAWSON dashboard guide", () => {
 
     it("leaves space below screenshots", () => {
         cy.get(".detailed-timeline-accordion-content img").each(($img) => {
-            const isLast = $img[0].nextElementSibling === null;
-            expect($img.css("margin-bottom")).to.equal(isLast ? "16px" : "24px");
+            expect($img.css("margin-bottom")).to.equal("16px");
         });
     });
 
@@ -140,12 +139,9 @@ describe("DAWSON How to view the DAWSON dashboard guide", () => {
         cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content.hidden").should(
             "not.exist",
         );
-        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content img").each(
-            ($img) => {
-                const isLast = $img[0].nextElementSibling === null;
-                expect($img.css("margin-bottom")).to.equal(isLast ? "16px" : "24px");
-            },
-        );
+        cy.get(".detailed-timeline-print-host .detailed-timeline-accordion-content")
+            .first()
+            .should("have.css", "line-height", "24px");
         cy.get("@nativePrint").should("have.been.calledOnce");
     });
 

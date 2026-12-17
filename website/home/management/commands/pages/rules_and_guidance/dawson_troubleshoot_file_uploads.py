@@ -19,6 +19,7 @@ HIDE_TITLE_COMMAND_NAME = (
 RESTORE_BODY_COMMAND_NAME = (
     "WAG-1484: Restore missing timeline body on How to troubleshoot file upload errors"
 )
+
 UPDATE_DEFAULT_EXPAND_COLLAPSE_COMMAND_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to troubleshoot file uploads'"
 
 # Same images (and titles) as the DAWSON FAQs page, so existing uploads are reused.
@@ -254,7 +255,7 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                             _phase(
                                 "Error Message #4: There is a problem with this file",
                                 _options(
-                                    "DAWSON encountered an issue while processing the uploaded "
+                                    "DAWSON could not upload the selected "
                                     "document. This may be related to the file itself or the "
                                     "browser being used.",
                                     [
@@ -278,15 +279,19 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                 "<p>If you signed your document electronically using a program "
                                 "such as Adobe Acrobat, the file may have been automatically saved "
                                 "as a read-only or secured document. DAWSON cannot accept encrypted "
-                                "or password-protected PDF files. Review the document for a "
+                                "or password-protected PDF files.</p>"
+                                "<p>Review the document for a "
                                 '"(SECURED)" banner or security settings before attempting to '
                                 "upload it again.</p>"
                                 f"{images['dawson_faqs_case_management_secured.jpg']}<hr/>"
                                 '<p><b>If you see "(SECURED)" at the top of the document</b></p>'
-                                "<p>Create a new document file, and when signing it, decline "
-                                'Adobe\'s prompt to save a read-only copy by clicking "Cancel" on '
-                                "the screen when prompted. This will prevent Adobe from "
-                                "automatically applying security measures to the file.</p>"
+                                "<p>Do ONE of the following steps below to create a new unsecured "
+                                "document file for your submission:</p><ol><li>Create a new document "
+                                "file, and when signing it, decline Adobe's prompt to save a read-only "
+                                'copy by clicking "Cancel" on the screen when prompted. This will '
+                                "prevent Adobe from automatically applying security measures to the "
+                                "file.</li><li>Print the document and scan it back in as a new document "
+                                "file. The new file will not have the security measures applied.</li></ol>"
                                 f"{images['dawson_faqs_case_management_banner.jpg']}<hr/>"
                                 '<p><b>If you do not see "(SECURED)" at the top of the document</b></p>'
                                 '<p>If you do NOT see the above banner or "(SECURED)" in the '
@@ -321,14 +326,15 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                     "recommended troubleshooting steps, additional assistance "
                                     "may be required.",
                                     [
-                                        "Review the troubleshooting steps for your specific error "
-                                        "message.",
-                                        "Most upload issues can be resolved by correcting file, "
-                                        "browser, network, or security settings.",
-                                        "Attempt the upload again after making the recommended "
-                                        "changes.",
-                                        "Contact DAWSON Support if the issue continues after "
-                                        "troubleshooting.",
+                                        'Contact <a href="mailto:dawson.support@ustaxcourt.gov">'
+                                        "dawson.support@ustaxcourt.gov</a>. Include detailed "
+                                        "information on how you experienced the error.",
+                                        "If your deadline to file is approaching, you may mail your "
+                                        "document(s) to the Court at the address below. Be sure to "
+                                        "include your case docket number.<br/>"
+                                        "<b>United States Tax Court</b><br/>"
+                                        "<b>400 Second Street, NW</b><br/>"
+                                        "<b>Washington, DC 20217</b>",
                                     ],
                                     lead="Consider the following options:",
                                 ),

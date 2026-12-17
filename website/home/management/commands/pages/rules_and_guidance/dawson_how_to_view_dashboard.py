@@ -1,5 +1,8 @@
 import logging
 import uuid
+from urllib.parse import urljoin
+
+from django.conf import settings
 
 from wagtail.models import Page
 
@@ -142,7 +145,11 @@ class DawsonHowToViewDashboard(PageInitializer):
         document = self.load_document_from_documents_dir(
             subdirectory=None, filename=filename, title=filename
         )
-        return {"type": "external_url", "value": document.url}
+        # URLBlock rejects relative paths, so store the absolute URL (as the e-file guide does).
+        return {
+            "type": "external_url",
+            "value": urljoin(getattr(settings, "BASE_URL", ""), document.url),
+        }
 
     @staticmethod
     def _page_link(slug, fallback_url):
@@ -267,9 +274,11 @@ class DawsonHowToViewDashboard(PageInitializer):
             page.body = [{"type": "detailed_timeline", "value": self.build_timeline()}]
             if not page.resource_cards:
                 page.resource_cards = self.build_resource_cards()
-            page.save_revision().publish()
+            # SideCards are revisioned InlinePanel children: attach before publishing so
+            # the revision keeps the card and an editor's next save doesn't delete it.
             if not page.side_cards.exists():
                 add_need_legal_help_side_card(self, page)
+            page.save_revision().publish()
             return
 
         logger.info(f"Creating the '{self.TITLE}' page.")
@@ -286,8 +295,9 @@ class DawsonHowToViewDashboard(PageInitializer):
                 resource_cards=self.build_resource_cards(),
             )
         )
-        new_page.save_revision().publish()
+        # Attach the card before publishing so the revision includes it.
         add_need_legal_help_side_card(self, new_page)
+        new_page.save_revision().publish()
 
     def run(self):
         existing_page = Page.objects.filter(slug=self.SLUG).first()
@@ -307,7 +317,19 @@ class DawsonHowToViewDashboard(PageInitializer):
         ]
         for script_name, function_to_call in script_and_function_list:
             if ExecuteScript.command_exists(script_name):
-                logger.info(f"Script '{self.SCRIPT_NAME}' already exists. Skipping.")
+                logger.info(f"Script '{script_name}' already exists. Skipping.")
+                return 0
+
+            # An editor's unpublished draft on the placeholder is invisible to the empty-body
+            # check, so defer (without recording the script) rather than publish over it.
+            existing_page = Page.objects.filter(
+                slug="dawson-how-to-view-dashboard"
+            ).first()
+            if existing_page is not None and existing_page.has_unpublished_changes:
+                logger.warning(
+                    "Page 'dawson-how-to-view-dashboard' has unpublished changes; deferring '%s'.",
+                    script_name,
+                )
                 return 0
 
             # Check before recording the script so a missing parent page is retried

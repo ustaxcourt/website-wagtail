@@ -14,11 +14,13 @@ logger = logging.getLogger(__name__)
 class DawsonHowToSearchForACase(PageInitializer):
     SLUG = "dawson-how-to-search-for-a-case"
     TITLE = "How to search for a case"
-    SCRIPT_NAME = "WAG-1444: Populate How to search for a case guide"
+    SCRIPT_NAME = (
+        "WAG-1444: Populate How to search for a case guide with updated DAWSON icon"
+    )
     UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to search for a case'"
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    LOGO_FILENAME = "DAWSON_logo.svg"
+    LOGO_FILENAME = "DAWSON_icon.svg"
     SCREENSHOT_FILENAME = "dawson_search_for_a_case_homepage.png"
     SCREENSHOT_TITLE = "image of the DAWSON homepage Case search tab"
     SCREENSHOT_ALT = (
@@ -262,6 +264,18 @@ class DawsonHowToSearchForACase(PageInitializer):
         for script_name, function_to_call in script_and_function_list:
             if ExecuteScript.command_exists(script_name):
                 logger.info(f"Script '{script_name}' already exists. Skipping.")
+                return 0
+
+            # An editor's unpublished draft on the placeholder is invisible to the empty-body
+            # check, so defer (without recording the script) rather than publish over it.
+            existing_page = Page.objects.filter(
+                slug="dawson-how-to-search-for-a-case"
+            ).first()
+            if existing_page is not None and existing_page.has_unpublished_changes:
+                logger.warning(
+                    "Page 'dawson-how-to-search-for-a-case' has unpublished changes; deferring '%s'.",
+                    script_name,
+                )
                 return 0
 
             # Check before recording the script so a missing parent page is retried

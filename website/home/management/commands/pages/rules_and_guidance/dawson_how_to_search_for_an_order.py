@@ -14,11 +14,13 @@ logger = logging.getLogger(__name__)
 class DawsonHowToSearchForAnOrder(PageInitializer):
     SLUG = "dawson-how-to-search-for-an-order"
     TITLE = "How to search for an order"
-    SCRIPT_NAME = "WAG-1445: Populate How to search for an order guide"
+    SCRIPT_NAME = (
+        "WAG-1445: Populate How to search for an order guide with updated DAWSON icon"
+    )
     UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to search for an order'"
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    LOGO_FILENAME = "DAWSON_logo.svg"
+    LOGO_FILENAME = "DAWSON_icon.svg"
     SCALES_ICON_FILENAME = "scales_icon.svg"
 
     # (key, filename in management/images/dawson, image title, alt text)
@@ -95,12 +97,12 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
         phases = [
             self._phase(
                 "Access Order Search",
-                "<p><b>Petitioner/Public</b></p>"
-                "<p>To access Order Search, go to the DAWSON homepage and select "
+                "<p><b>Petitioner/Public</b><br/>"
+                "To access Order Search, go to the DAWSON homepage and select "
                 "the <b>Order</b> tab.</p>"
                 f"{self._embed('public')}"
-                "<p><b>Practitioner</b></p>"
-                "<p>To access Order Search, log in to your DAWSON account and select "
+                "<p><b>Practitioner</b><br/>"
+                "To access Order Search, log in to your DAWSON account and select "
                 "Advanced Search from the upper-right corner of your dashboard. "
                 "Then select the <b>Order</b> tab.</p>"
                 f"{self._embed('dashboard')}"
@@ -330,6 +332,18 @@ class DawsonHowToSearchForAnOrder(PageInitializer):
         for script_name, function_to_call in script_and_function_list:
             if ExecuteScript.command_exists(script_name):
                 logger.info(f"Script '{script_name}' already exists. Skipping.")
+                return 0
+
+            # An editor's unpublished draft on the placeholder is invisible to the empty-body
+            # check, so defer (without recording the script) rather than publish over it.
+            existing_page = Page.objects.filter(
+                slug="dawson-how-to-search-for-an-order"
+            ).first()
+            if existing_page is not None and existing_page.has_unpublished_changes:
+                logger.warning(
+                    "Page 'dawson-how-to-search-for-an-order' has unpublished changes; deferring '%s'.",
+                    script_name,
+                )
                 return 0
 
             # Check before recording the script so a missing parent page is retried

@@ -1,6 +1,9 @@
 import logging
 import uuid
 from html import escape
+from urllib.parse import urljoin
+
+from django.conf import settings
 
 from wagtail.models import Page
 
@@ -27,11 +30,13 @@ CLERK_ADDRESS = (
 class DawsonHowToPayFilingFee(PageInitializer):
     SLUG = "dawson-how-to-pay-filing-fee"
     TITLE = "How to pay the filing fee"
-    SCRIPT_NAME = "WAG-1442: Populate How to pay the filing fee guide"
+    SCRIPT_NAME = (
+        "WAG-1442: Populate How to pay the filing fee guide (with correct bubbles)"
+    )
     UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to pay the filing fee'"
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    OPEN_IN_NEW_ICON_FILENAME = "open_in_new.svg"
+    OPEN_IN_NEW_ICON_FILENAME = "open_in_new_no_background.svg"
     PDF_ICON_FILENAME = "PDF_icon.svg"
     WAIVER_FILENAME = "Application_for_Waiver_of_Filing_Fee.pdf"
     DOCUMENT_FILENAMES = {"waiver": WAIVER_FILENAME}
@@ -73,13 +78,17 @@ class DawsonHowToPayFilingFee(PageInitializer):
             f'<embed alt="{alt}" embedtype="image" format="fullwidth" id="{image.id}"/>'
         )
 
-    def _waiver_url(self):
-        """The uploaded waiver form, so the link stays in this environment."""
+    def _waiver_path(self):
+        """The uploaded waiver form's path, so the link stays in this environment."""
         return self.load_document_from_documents_dir(
             subdirectory=None,
             filename=self.WAIVER_FILENAME,
             title=self.WAIVER_FILENAME,
         ).url
+
+    def _waiver_url(self):
+        """Absolute URL for the resource tile: URLBlock rejects relative paths."""
+        return urljoin(getattr(settings, "BASE_URL", ""), self._waiver_path())
 
     @staticmethod
     def _phase(title, instructions, bubble_content="number"):
@@ -98,8 +107,10 @@ class DawsonHowToPayFilingFee(PageInitializer):
         }
 
     def build_timeline(self):
-        waiver_url = self._waiver_url()
-        waiver_link = f'<a href="{waiver_url}">Application for Waiver of Filing Fee</a>'
+        waiver_path = self._waiver_path()
+        waiver_link = (
+            f'<a href="{waiver_path}">Application for Waiver of Filing Fee</a>'
+        )
 
         introduction = (
             f'<p>The Court uses <a href="{escape(PAY_GOV_AGENCY_FORMS_URL)}">pay.gov</a> for '
@@ -215,9 +226,12 @@ class DawsonHowToPayFilingFee(PageInitializer):
                 self._phase(
                     "How to Pay the Filing Fee by Mail, or in Person",
                     by_mail,
+                ),
+                self._phase(
+                    "Other Filing Fee Options",
+                    other_options,
                     bubble_content="info",
                 ),
-                self._phase("Other Filing Fee Options", other_options),
             ],
         }
 
@@ -371,6 +385,18 @@ class DawsonHowToPayFilingFee(PageInitializer):
         for script_name, function_to_call in script_and_function_list:
             if ExecuteScript.command_exists(script_name):
                 logger.info(f"Script '{script_name}' already exists. Skipping.")
+                return 0
+
+            # An editor's unpublished draft on the placeholder is invisible to the empty-body
+            # check, so defer (without recording the script) rather than publish over it.
+            existing_page = Page.objects.filter(
+                slug="dawson-how-to-pay-filing-fee"
+            ).first()
+            if existing_page is not None and existing_page.has_unpublished_changes:
+                logger.warning(
+                    "Page 'dawson-how-to-pay-filing-fee' has unpublished changes; deferring '%s'.",
+                    script_name,
+                )
                 return 0
 
             # Check before recording the script so a missing parent page is retried

@@ -31,6 +31,9 @@ from home.management.commands.pages.rules_and_guidance import (
     PetitionersTimelinePageInitializer,
     PetitionersHelpPageInitializer,
     PetitionersHelpRulesLinkUpdater,
+    PetitionersDefinitionsButtonUpdater,
+    PetitionersPrepareToFileEfileLinkUpdater,
+    SideCardSortOrderUpdater,
     DawsonHowToEfilePetition,
     DawsonHowToPayFilingFee,
     DawsonTroubleshootFileUploads,
@@ -43,6 +46,7 @@ from home.management.commands.pages.rules_and_guidance import (
 from home.management.commands.redirects.petitioners_redirect_initializer import (
     PetitionersRedirectInitializer,
 )
+
 
 # Ensure Home Page is initialized first
 pages_to_update = (
@@ -62,6 +66,8 @@ pages_to_update = (
         PetitionersTimelinePageInitializer,
         PetitionersHelpPageInitializer,
         PetitionersHelpRulesLinkUpdater,
+        PetitionersDefinitionsButtonUpdater,
+        PetitionersPrepareToFileEfileLinkUpdater,
         DawsonHowToEfilePetition,
         DawsonHowToPayFilingFee,
         DawsonTroubleshootFileUploads,
@@ -71,6 +77,7 @@ pages_to_update = (
         DawsonHowToUpdateContactInfo,
         DawsonHowToViewDashboard,
         DawsonUserGuidesPageInitializer,
+        SideCardSortOrderUpdater,
     ]
     + [PetitionersRedirectInitializer]
     + [NavigationRibbonUpdater]

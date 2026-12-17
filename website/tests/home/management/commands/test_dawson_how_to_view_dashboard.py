@@ -1,4 +1,5 @@
 import pytest
+from django.conf import settings
 from taggit.models import Tag
 from wagtail.models import Collection, Locale, Page, Site
 
@@ -135,6 +136,9 @@ def test_run_adds_the_four_resource_cards(user_guides_page):
     assert all(len(tile["link"]) == 1 for tile in tiles)
     # The two guides link to the uploaded documents, so they stay in this environment.
     assert all(tiles[index]["link"][0].block_type == "external_url" for index in (0, 1))
+    # URLBlock rejects relative paths, so the document links are absolute.
+    assert tiles[0]["link"][0].value.startswith(settings.BASE_URL + "/documents/")
+    assert tiles[1]["link"][0].value.startswith(settings.BASE_URL + "/documents/")
     assert "DAWSON_Petitioner_Training_Guide" in tiles[0]["link"][0].value
     assert "DAWSON_Practitioner_Training_Guide" in tiles[1]["link"][0].value
 
@@ -198,6 +202,19 @@ def test_run_populates_the_empty_placeholder_page(home_page, user_guides_page):
     assert len(_tiles(page)) == 4
     assert page.side_cards.count() == 1
     assert ExecuteScript.objects.filter(command_name=SCRIPT_NAME).count() == 1
+
+
+def test_side_card_is_in_the_published_revision(home_page, user_guides_page):
+    """Created pages and populated placeholders keep the card when an editor reopens them."""
+    DawsonHowToViewDashboard().run()
+    # Check the saved revision content itself: an object rebuilt from it falls back to the DB.
+    assert len(_page().latest_revision.content["side_cards"]) == 1
+
+    _page().delete()
+    ExecuteScript.objects.filter(command_name=SCRIPT_NAME).delete()
+    _add_placeholder(home_page, body=[])
+    DawsonHowToViewDashboard().run()
+    assert len(_page().latest_revision.content["side_cards"]) == 1
 
 
 def test_run_does_not_duplicate_an_existing_side_card(home_page, user_guides_page):
