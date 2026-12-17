@@ -3,7 +3,7 @@
     overflow-x: auto;
 }
 
-.enhanced-page.grid-container > :not(.heading-wrapper, h1:not(.page-title),h2,h3,h4,h5,h6,hr, .question-answer-block, .petitioner-page-heading, .grid-row) {
+.enhanced-page.grid-container > :not(.heading-wrapper, h1:not(.page-title),h2,h3,h4,h5,h6,hr, .question-answer-block, .petitioner-page-heading, .grid-row, .petitioner-resource-breadcrumb, .rounded-rectangle) {
     margin-bottom: 32px;
 }
 
@@ -14,7 +14,7 @@
     margin-top: 0px;
 }
 
-.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
+.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2, .petitioner-experience-page .icon-header),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
     margin-top: 0px;
     margin-bottom: 0px;
 }
@@ -600,6 +600,7 @@ div.get-started-row + p + p {
     align-items: center;
     gap: 8px;
 }
+
 .get-started-row a{
     text-decoration: underline;
     color: black;
@@ -722,6 +723,10 @@ div.get-started-row + p + p {
     margin-top: auto;
 }
 
+.dawson-user-guides-page .info-card__buttons {
+    margin-top: 16px;
+}
+
 .info-card__button {
     display: flex;
     align-items: center;
@@ -799,6 +804,55 @@ description text */
 
     .info-card .title {
         font-size: 18px;
+    }
+
+}
+
+/* Petitioner Experience spacing tweaks. Scoped to PE pages so the same blocks on
+   other Enhanced Standard pages keep their original spacing. */
+:where(.petitioner-experience-page) .icon-header {
+    gap: 0.25rem;
+    margin-top: 32px;
+}
+
+:where(.petitioner-experience-page) .icon-header__icon {
+    line-height: 24px;
+}
+
+:where(.petitioner-experience-page) .icon-header__icon i,
+:where(.petitioner-experience-page) .icon-header__text {
+    line-height: 24px;
+}
+
+:where(.petitioner-experience-page) .info-cards {
+    margin-top: 1.5rem;
+}
+
+:where(.petitioner-experience-page) .info-cards:not(:last-child) {
+    margin-bottom: 16px;
+}
+
+:where(.petitioner-experience-page) .get-started-row {
+    align-items: end;
+}
+
+:where(.petitioner-experience-page) .get-started-row > h2 {
+    margin-block-start: 0px;
+    margin-bottom: 0px;
+    font-weight: 600;
+}
+
+:where(.petitioner-experience-page) .get-started-row > span {
+    line-height: 30px;
+}
+
+:where(.petitioner-experience-page) .info-card .card-header {
+    gap: 4px;
+}
+
+@media (max-width: 768px) {
+    :where(.petitioner-experience-page) .get-started-row > span {
+        line-height: 22px;
     }
 }
 

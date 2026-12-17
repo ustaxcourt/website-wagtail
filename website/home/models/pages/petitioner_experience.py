@@ -81,6 +81,9 @@ class SideCard(Orderable, ClusterableModel):
 class PetitionerExperiencePage(EnhancedStandardPage):
     template = "home/petitioner_experience_page.html"
     base_form_class = ReviewByRequiredOnSubmitForm
+    # Read by callout_block.html so these pages' callouts are announced as notes,
+    # the same way as the e-file guide's warning banner.
+    uses_note_callouts = True
 
     class Meta:
         verbose_name = "Petitioner Experience Page"
@@ -157,6 +160,20 @@ class PetitionerExperiencePage(EnhancedStandardPage):
     search_fields = EnhancedStandardPage.search_fields + [
         index.SearchField("introductory_text"),
     ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # EnhancedStandardPage leaves the floating Definitions button off, and a
+        # child model can't change a parent's field default, so turn it on here
+        # for new Petitioner Experience pages (editors' "add page" form and
+        # initializers). Pages loaded from the database are positional-arg
+        # instances and keep their saved value, as does an explicit kwarg.
+        if (
+            self._state.adding
+            and not args
+            and "show_floating_definitions_button" not in kwargs
+        ):
+            self.show_floating_definitions_button = True
 
     def clean(self):
         super().clean()
