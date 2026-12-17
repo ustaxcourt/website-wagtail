@@ -1,3 +1,10 @@
+/* Slug-scoped styles.
+   The page template adds "<page slug>-page" to the wrapper (for example
+   .dawson-how-to-search-for-a-case-page), and many rules below key off it, as does
+   the print logic in detailed_timeline.js. Renaming one of these pages in the admin
+   drops its styles. Do not change these slugs without updating this file.
+   tests/home/test_petitioner_slug_styles.py fails if the slugs and the CSS drift apart. */
+
 /* Rounded rectangle */
 .rounded-rectangle {
     padding: 0 0 48px 0;
