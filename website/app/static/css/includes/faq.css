@@ -95,7 +95,7 @@
     row-gap: 0.5rem;
 }
 
-.petitioner-experience-page .faq__header {
+:where(.petitioner-experience-page) .faq__header {
     row-gap: 12px;
 }
 

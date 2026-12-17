@@ -810,48 +810,48 @@ description text */
 
 /* Petitioner Experience spacing tweaks. Scoped to PE pages so the same blocks on
    other Enhanced Standard pages keep their original spacing. */
-.petitioner-experience-page .icon-header {
+:where(.petitioner-experience-page) .icon-header {
     gap: 0.25rem;
     margin-top: 32px;
 }
 
-.petitioner-experience-page .icon-header__icon {
+:where(.petitioner-experience-page) .icon-header__icon {
     line-height: 24px;
 }
 
-.petitioner-experience-page .icon-header__icon i,
-.petitioner-experience-page .icon-header__text {
+:where(.petitioner-experience-page) .icon-header__icon i,
+:where(.petitioner-experience-page) .icon-header__text {
     line-height: 24px;
 }
 
-.petitioner-experience-page .info-cards {
+:where(.petitioner-experience-page) .info-cards {
     margin-top: 1.5rem;
 }
 
-.petitioner-experience-page .info-cards:not(:last-child) {
+:where(.petitioner-experience-page) .info-cards:not(:last-child) {
     margin-bottom: 16px;
 }
 
-.petitioner-experience-page .get-started-row {
+:where(.petitioner-experience-page) .get-started-row {
     align-items: end;
 }
 
-.petitioner-experience-page .get-started-row > h2 {
+:where(.petitioner-experience-page) .get-started-row > h2 {
     margin-block-start: 0px;
     margin-bottom: 0px;
     font-weight: 600;
 }
 
-.petitioner-experience-page .get-started-row > span {
+:where(.petitioner-experience-page) .get-started-row > span {
     line-height: 30px;
 }
 
-.petitioner-experience-page .info-card .card-header {
+:where(.petitioner-experience-page) .info-card .card-header {
     gap: 4px;
 }
 
 @media (max-width: 768px) {
-    .petitioner-experience-page .get-started-row > span {
+    :where(.petitioner-experience-page) .get-started-row > span {
         line-height: 22px;
     }
 }

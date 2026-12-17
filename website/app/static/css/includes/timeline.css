@@ -53,7 +53,7 @@
     position: relative;
 }
 
-.petitioner-experience-page .detailed-timeline-phase:last-child {
+:where(.petitioner-experience-page) .detailed-timeline-phase:last-child {
     margin-bottom: 0;
 }
 
@@ -250,12 +250,12 @@
     color: black;
 }
 
-.petitioner-experience-page .detailed-timeline-accordion-content a {
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content a {
     color: var(--color-link);
 }
 
-.petitioner-experience-page .detailed-timeline-accordion-content a:hover,
-.petitioner-experience-page .detailed-timeline-accordion-content-your-tasks-items a:hover {
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content a:hover,
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content-your-tasks-items a:hover {
     color: var(--color-link-hover);
 }
 
@@ -311,7 +311,7 @@
     font-weight: inherit;
 }
 
-.petitioner-experience-page .detailed-timeline-accordion-content-your-tasks-items a {
+:where(.petitioner-experience-page) .detailed-timeline-accordion-content-your-tasks-items a {
     color: var(--color-link);
 }
 
