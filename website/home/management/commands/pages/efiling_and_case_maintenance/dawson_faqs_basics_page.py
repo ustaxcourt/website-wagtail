@@ -92,6 +92,7 @@ class DawsonFaqsBasicsPageInitializer(PageInitializer):
         page.seo_title = title
         page.navigation_ribbon = navigation_ribbon
         page.search_description = "DAWSON: The Basics"
+        page.show_floating_definitions_button = True
         page.body = [
             {"type": "h2", "value": "DAWSON: The Basics"},
             {
