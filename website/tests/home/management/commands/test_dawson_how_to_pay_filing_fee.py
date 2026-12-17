@@ -178,7 +178,7 @@ def test_run_adds_the_two_resource_cards(user_guides_page):
         "Application for Waiver of Filing Fee",
     ]
     # pay.gov is an external page; the waiver form is a PDF on this site.
-    assert tiles[0]["icon"]["svg_file"].title == "open_in_new.svg"
+    assert tiles[0]["icon"]["svg_file"].title == "open_in_new_no_background.svg"
     assert tiles[1]["icon"]["svg_file"].title == "PDF_icon.svg"
     assert all(len(tile["link"]) == 1 for tile in tiles)
     assert all(tile["link"][0].block_type == "external_url" for tile in tiles)

@@ -35,7 +35,7 @@ class DawsonHowToPayFilingFee(PageInitializer):
     )
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
 
-    OPEN_IN_NEW_ICON_FILENAME = "open_in_new.svg"
+    OPEN_IN_NEW_ICON_FILENAME = "open_in_new_no_background.svg"
     PDF_ICON_FILENAME = "PDF_icon.svg"
     WAIVER_FILENAME = "Application_for_Waiver_of_Filing_Fee.pdf"
     DOCUMENT_FILENAMES = {"waiver": WAIVER_FILENAME}
