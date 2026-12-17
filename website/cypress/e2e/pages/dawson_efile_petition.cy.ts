@@ -62,11 +62,11 @@ describe("DAWSON How to e-file a Petition guide", () => {
         });
     });
 
-    it("opens all four phases by default and supports collapse and expand", () => {
+    it("opens first phase and collapse other three phases by default and supports collapse and expand", () => {
         cy.get(".detailed-timeline-expand-button")
             .should("have.attr", "aria-expanded", "false")
             .and("contain.text", "Expand All");
-        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 4);
+        cy.get(".detailed-timeline-accordion-content.hidden").should("have.length", 3);
 
         cy.get(".detailed-timeline-expand-button").click()
             .should("have.attr", "aria-expanded", "true")
