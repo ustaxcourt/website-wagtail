@@ -250,7 +250,7 @@ def test_run_rejects_a_page_that_is_not_a_petitioner_experience_page(
 def test_run_is_skipped_when_it_has_already_run(user_guides_page):
     DawsonHowToPayFilingFee().run()
 
-    assert DawsonHowToPayFilingFee().run() == 0
+    assert DawsonHowToPayFilingFee().run() is None
     assert ExecuteScript.objects.filter(command_name=SCRIPT_NAME).count() == 1
 
 

@@ -43,41 +43,49 @@ DAWSON_PAGES = [
         DawsonHowToEfilePetition,
         "dawson-how-to-e-file-a-petition",
         "WAG-1450: Populate e-file petition guide timeline and instructions",
+        0,
     ),
     (
         DawsonHowToPayFilingFee,
         "dawson-how-to-pay-filing-fee",
         "WAG-1442: Populate How to pay the filing fee guide (with correct bubbles)",
+        None,
     ),
     (
         DawsonTroubleshootFileUploads,
         "dawson-troubleshoot-file-uploads",
         "WAG-1450: How to troubleshoot file upload errors",
+        0,
     ),
     (
         DawsonHowToSearchForACase,
         "dawson-how-to-search-for-a-case",
         "WAG-1444: Populate How to search for a case guide with updated DAWSON icon",
+        None,
     ),
     (
         DawsonHowToSearchForAnOrder,
         "dawson-how-to-search-for-an-order",
         "WAG-1445: Populate How to search for an order guide with updated DAWSON icon",
+        None,
     ),
     (
         DawsonHowToSearchForAnOpinion,
         "dawson-how-to-search-for-an-opinion",
         "WAG-1446: Populate How to search for an opinion user guide",
+        0,
     ),
     (
         DawsonHowToUpdateContactInfo,
         "dawson-how-to-update-contact-info",
         "WAG-1450: How to update contact information",
+        0,
     ),
     (
         DawsonHowToViewDashboard,
         "dawson-how-to-view-dashboard",
         "WAG-1448: Populate How to view the DAWSON dashboard guide",
+        0,
     ),
 ]
 
@@ -142,17 +150,17 @@ class TestDawsonUserGuidePages(TestCase):
                     Tag.objects.get_or_create(name=tag_name)
 
     def test_registered_only_in_update_pages(self):
-        for initializer, _, _ in DAWSON_PAGES:
+        for initializer, _, _, _ in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
                 self.assertIn(initializer, pages_to_update)
                 self.assertNotIn(initializer, rules_and_guidance_pages_to_initialize)
 
     def test_command_names_are_unique(self):
-        command_names = [command_name for _, _, command_name in DAWSON_PAGES]
+        command_names = [command_name for _, _, command_name, _ in DAWSON_PAGES]
         self.assertEqual(len(command_names), len(set(command_names)))
 
     def test_run_creates_page_with_breadcrumb_and_records_success(self):
-        for initializer, slug, command_name in DAWSON_PAGES:
+        for initializer, slug, command_name, _ in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
                 initializer().run()
 
@@ -184,7 +192,7 @@ class TestDawsonUserGuidePages(TestCase):
                 if opened != closed:
                     found.append(f"{opened} <p> vs {closed} </p>: {node[:80]!r}")
 
-        for initializer, slug, _ in DAWSON_PAGES:
+        for initializer, slug, _, _ in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
                 initializer().run()
 
@@ -196,7 +204,7 @@ class TestDawsonUserGuidePages(TestCase):
     def test_run_raises_without_recording_when_user_guides_page_missing(self):
         self.user_guides_page.delete()
 
-        for initializer, slug, command_name in DAWSON_PAGES:
+        for initializer, slug, command_name, _ in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
                 with self.assertRaises(Exception):
                     initializer().run()
@@ -208,7 +216,7 @@ class TestDawsonUserGuidePages(TestCase):
                 )
 
     def test_run_defers_when_page_has_unpublished_changes(self):
-        for initializer, slug, command_name in DAWSON_PAGES:
+        for initializer, slug, command_name, _ in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
                 initializer().run()
                 ExecuteScript.objects.filter(command_name=command_name).delete()
@@ -232,13 +240,17 @@ class TestDawsonUserGuidePages(TestCase):
                 )
 
     def test_run_only_executes_once(self):
-        for initializer, slug, command_name in DAWSON_PAGES:
+        for initializer, slug, command_name, return_value_second_run in DAWSON_PAGES:
             with self.subTest(initializer=initializer.__name__):
                 initializer().run()
                 Page.objects.get(slug=slug).delete()
 
                 # Second run is skipped by ExecuteScript, so the page is not recreated.
-                self.assertEqual(initializer().run(), 0)
+                result = initializer().run()
+                if return_value_second_run is None:
+                    self.assertIsNone(result)
+                else:
+                    self.assertEqual(result, return_value_second_run)
                 self.assertFalse(Page.objects.filter(slug=slug).exists())
                 self.assertEqual(
                     ExecuteScript.objects.filter(command_name=command_name).count(), 1
