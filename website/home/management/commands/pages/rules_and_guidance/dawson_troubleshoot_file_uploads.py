@@ -279,8 +279,6 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                 "as a read-only or secured document. DAWSON cannot accept encrypted "
                                 "or password-protected PDF files.</p>"
                                 "<p>Review the document for a "
-                                "or password-protected PDF files.</p>"
-                                "<p>Review the document for a "
                                 '"(SECURED)" banner or security settings before attempting to '
                                 "upload it again.</p>"
                                 f"{images['dawson_faqs_case_management_secured.jpg']}<hr/>"

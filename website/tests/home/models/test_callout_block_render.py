@@ -237,3 +237,14 @@ class CalloutBlockAnnouncementTest(TestCase):
         self.assertIn('aria-label="warning type banner title reads Heads Up"', content)
         self.assertNotIn('role="note"', content)
         self.assertNotIn('<span class="usa-sr-only">Warning</span>', content)
+
+    def test_only_petitioner_experience_pages_get_the_scoping_class(self):
+        """The PE-only spacing is scoped by this wrapper class."""
+        pe = PetitionerExperiencePage(title="PE Scope", slug="pe-scope", body=self.body)
+        self.home_page.add_child(instance=pe)
+        std = EnhancedStandardPage(title="Std Scope", slug="std-scope", body=self.body)
+        self.home_page.add_child(instance=std)
+
+        wrapper = r'class="enhanced-page[^"]*petitioner-experience-page'
+        self.assertRegex(self._render(pe), wrapper)
+        self.assertNotRegex(self._render(std), wrapper)

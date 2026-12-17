@@ -1,3 +1,10 @@
+/* Slug-scoped styles.
+   The page template adds "<page slug>-page" to the wrapper (for example
+   .dawson-how-to-search-for-a-case-page), and many rules below key off it, as does
+   the print logic in detailed_timeline.js. Renaming one of these pages in the admin
+   drops its styles. Do not change these slugs without updating this file.
+   tests/home/test_petitioner_slug_styles.py fails if the slugs and the CSS drift apart. */
+
 /* Rounded rectangle */
 .rounded-rectangle {
     padding: 0 0 48px 0;
@@ -795,6 +802,19 @@ body:has(.petitioner-page-heading) .definitions-btn .button-contents {
 ) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left .tile-icon.icon-without-description {
     width: 32px;
     height: 32px;
+}
+
+/* The shared tablet rule narrows the icon column to 24px, so the 32px icon above would overflow
+   it and squeeze the gap to the title. Keep the 32px column and the 12px gap down to tablet. */
+@media (max-width: 992px) {
+    :is(
+        .dawson-how-to-search-for-a-case-page,
+        .dawson-how-to-pay-filing-fee-page,
+        .dawson-how-to-search-for-an-order-page,
+        .dawson-how-to-view-dashboard-page
+    ) .petitioner-resource-rail .quick-access-tile.icon-desktop_top_mobile_left .tile-content {
+        grid-template-columns: 32px 1fr;
+    }
 }
 
 @media (min-width: 601px) and (max-width: 1023px) {

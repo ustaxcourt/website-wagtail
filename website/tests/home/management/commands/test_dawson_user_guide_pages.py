@@ -1,3 +1,5 @@
+import re
+
 from django.test import TestCase
 from django.template.loader import render_to_string
 from taggit.models import Tag
@@ -165,6 +167,31 @@ class TestDawsonUserGuidePages(TestCase):
 
                 script = ExecuteScript.objects.get(command_name=command_name)
                 self.assertEqual(script.execution_status, "SUCCESS")
+
+    def test_guide_text_has_no_unbalanced_paragraph_tags(self):
+        """A closing </p> with no opening <p> renders as loose inline text."""
+
+        def unbalanced(node, found):
+            if isinstance(node, dict):
+                for value in node.values():
+                    unbalanced(value, found)
+            elif isinstance(node, list):
+                for value in node:
+                    unbalanced(value, found)
+            elif isinstance(node, str):
+                opened = len(re.findall(r"<p[\s>]", node))
+                closed = node.count("</p>")
+                if opened != closed:
+                    found.append(f"{opened} <p> vs {closed} </p>: {node[:80]!r}")
+
+        for initializer, slug, _ in DAWSON_PAGES:
+            with self.subTest(initializer=initializer.__name__):
+                initializer().run()
+
+                found = []
+                body = PetitionerExperiencePage.objects.get(slug=slug).body
+                unbalanced(body.get_prep_value(), found)
+                self.assertEqual(found, [])
 
     def test_run_raises_without_recording_when_user_guides_page_missing(self):
         self.user_guides_page.delete()
