@@ -14,7 +14,7 @@
     margin-top: 0px;
 }
 
-.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2, .icon-header),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
+.enhanced-page.grid-container > h1,h2:not(.get-started-row > h2, .petitioner-experience-page .icon-header),h3:not(.question-answer-block > h3):not(.detailed-timeline-accordion-header > h3),h4,h5,h6  {
     margin-top: 0px;
     margin-bottom: 0px;
 }
@@ -168,10 +168,9 @@ p:empty {
 .icon-header {
     display: flex;
     align-items: flex-start;
-    gap: 0.25rem;
+    gap: 0.5rem;
     color: #1B1B1B;
     font-weight: 600;
-    margin-top: 32px;
 }
 
 .icon-header__icon {
@@ -182,12 +181,11 @@ p:empty {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    line-height: 24px;
 }
 
 .icon-header__icon i,
 .icon-header__text {
-    line-height: 24px;
+    line-height: 1;
 }
 
 .icon-header__icon i {
@@ -494,11 +492,11 @@ div.get-started-row + p + p {
     display: flex;
     align-items: stretch;
     gap: 48px;
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
 .info-cards:not(:last-child) {
-    margin-bottom: 16px;
+    margin-bottom: 34px;
 }
 
 .info-cards .info-card {
@@ -599,18 +597,8 @@ div.get-started-row + p + p {
 
 .get-started-row {
     display: flex;
-    align-items: end;
+    align-items: center;
     gap: 8px;
-}
-
-.get-started-row > h2 {
-    margin-block-start: 0px;
-    margin-bottom: 0px;
-    font-weight: 600;
-}
-
-.get-started-row > span {
-    line-height: 30px;
 }
 
 .get-started-row a{
@@ -654,7 +642,7 @@ div.get-started-row + p + p {
 .info-card .card-header {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 16px;
     position: relative;
 }
 
@@ -818,7 +806,52 @@ description text */
         font-size: 18px;
     }
 
-    .get-started-row > span {
+}
+
+/* Petitioner Experience spacing tweaks. Scoped to PE pages so the same blocks on
+   other Enhanced Standard pages keep their original spacing. */
+.petitioner-experience-page .icon-header {
+    gap: 0.25rem;
+    margin-top: 32px;
+}
+
+.petitioner-experience-page .icon-header__icon {
+    line-height: 24px;
+}
+
+.petitioner-experience-page .icon-header__icon i,
+.petitioner-experience-page .icon-header__text {
+    line-height: 24px;
+}
+
+.petitioner-experience-page .info-cards {
+    margin-top: 1.5rem;
+}
+
+.petitioner-experience-page .info-cards:not(:last-child) {
+    margin-bottom: 16px;
+}
+
+.petitioner-experience-page .get-started-row {
+    align-items: end;
+}
+
+.petitioner-experience-page .get-started-row > h2 {
+    margin-block-start: 0px;
+    margin-bottom: 0px;
+    font-weight: 600;
+}
+
+.petitioner-experience-page .get-started-row > span {
+    line-height: 30px;
+}
+
+.petitioner-experience-page .info-card .card-header {
+    gap: 4px;
+}
+
+@media (max-width: 768px) {
+    .petitioner-experience-page .get-started-row > span {
         line-height: 22px;
     }
 }

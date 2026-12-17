@@ -53,7 +53,7 @@
     position: relative;
 }
 
-.detailed-timeline-phase:last-child {
+.petitioner-experience-page .detailed-timeline-phase:last-child {
     margin-bottom: 0;
 }
 
@@ -247,11 +247,15 @@
 .detailed-timeline-accordion-content a {
     text-decoration: underline;
     font-weight: normal;
+    color: black;
+}
+
+.petitioner-experience-page .detailed-timeline-accordion-content a {
     color: var(--color-link);
 }
 
-.detailed-timeline-accordion-content a:hover,
-.detailed-timeline-accordion-content-your-tasks-items a:hover {
+.petitioner-experience-page .detailed-timeline-accordion-content a:hover,
+.petitioner-experience-page .detailed-timeline-accordion-content-your-tasks-items a:hover {
     color: var(--color-link-hover);
 }
 
@@ -303,8 +307,12 @@
 }
 
 .detailed-timeline-accordion-content-your-tasks-items a {
-    color: var(--color-link);
+    color: inherit;
     font-weight: inherit;
+}
+
+.petitioner-experience-page .detailed-timeline-accordion-content-your-tasks-items a {
+    color: var(--color-link);
 }
 
 .detailed-timeline-accordion-content-helpful-information-header {
