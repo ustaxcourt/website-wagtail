@@ -240,7 +240,7 @@ def test_run_rejects_a_page_that_is_not_a_petitioner_experience_page(
 def test_run_is_skipped_when_it_has_already_run(user_guides_page):
     DawsonHowToSearchForAnOrder().run()
 
-    assert DawsonHowToSearchForAnOrder().run() == 0
+    assert DawsonHowToSearchForAnOrder().run() is None
     assert ExecuteScript.objects.filter(command_name=SCRIPT_NAME).count() == 1
 
 
