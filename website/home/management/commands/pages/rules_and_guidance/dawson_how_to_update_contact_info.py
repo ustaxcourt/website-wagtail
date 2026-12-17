@@ -19,6 +19,7 @@ REMOVE_NAVIGATION_RIBBON_COMMAND_NAME = (
 RESTORE_BODY_COMMAND_NAME = (
     "WAG-1447: Restore missing timeline body on How to update contact information"
 )
+UPDATE_DEFAULT_EXPAND_COLLAPSE_COMMAND_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to update contact information'"
 DAWSON_ICON_FILENAME = "DAWSON_icon.svg"
 
 images_in_timeline = {
@@ -211,7 +212,7 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
                                 "type": "phase",
                                 "value": {
                                     "title": "Practitioner",
-                                    "default_to_open": False,
+                                    "default_to_open": True,
                                     "date_range": "",
                                     "bubble_content": "scale",
                                     "instructions": f'<p data-block-key="2y5fl"><b>Updating Practitioner Contact Information and Service Email Address</b></p><p data-block-key="b1ip7">As a practitioner, you can update your contact information by clicking on the Person Icon and then selecting My Account in the upper right corner.</p><ul><li data-block-key="3qgp5">Updating your contact information will automatically generate a Notice of Change of Address, Notice of Change of Phone Number, or Notice of Change of Address and Phone Number that will be filed and served in each of your open cases, and any case closed within the past 6 months.</li><li data-block-key="3psq9">Updating your email address will not automatically generate a Notice of Change of Email Address.<ul><li data-block-key="4lu9a">A verification email from <a href="mailto:noreply@dawson.ustaxcourt.gov">noreply@dawson.ustaxcourt.gov</a> will be sent to your new email address. If you don’t see it, check your junk/spam folder. You must verify your new email address to change it in DAWSON. After 24 hours, the verification link will expire.</li></ul></li></ul><p data-block-key="7t58h"></p><embed embedtype="image" format="fullwidth" id="{images_in_timeline["login_screen_private_practitioner_test"]["id"]}" alt=""/><p data-block-key="9fq3x"><b>Updating Practitioner Employer Information</b></p><ul><li data-block-key="7d9hj">If you have changed employers (IRS to private practice/private practice to IRS), contact <a href="mailto:admissions@ustaxcourt.gov">admissions@ustaxcourt.gov</a> to have your employer updated in DAWSON.</li><li data-block-key="cfsek">REMINDER: Each person admitted to practice before the Court shall promptly notify the Court of any change in contact information. Rule 200(e), Tax Court Rules of Practice and Procedure.</li></ul>',
@@ -247,38 +248,27 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
             new_page = home_page.add_child(instance=new_page)
             new_page.save_revision().publish()
 
-    # def run(self):
-    #     """Update the Dawson How to update contact information"""
-    #     command_name = "WAG-1450: How to update contact information"
-    #     # Check if script already exists
-    #     if ExecuteScript.command_exists(command_name):
-    #         logger.info(f"Script '{command_name}' already exists. Skipping.")
-    #         return 0
+    def update_default_expand_collapse(self):
+        existing_page = Page.objects.filter(slug=PAGE_SLUG).first()
+        if existing_page:
+            page = existing_page.specific
+            if not isinstance(page, PetitionerExperiencePage):
+                raise TypeError(
+                    f"Page '{PAGE_SLUG}' must be a Petitioner Experience page."
+                )
 
-    #     # Check before recording the script so a missing parent page is retried
-    #     # on the next deploy instead of being permanently marked as run.
-    #     if not Page.objects.filter(slug="dawson-user-guides").exists():
-    #         raise Exception(
-    #             f"'dawson-user-guides' page not found; cannot run '{command_name}'."
-    #         )
+            for block in page.body.raw_data:
+                if block["type"] == "detailed_timeline":
+                    phase_count = 0
+                    for phase in block["value"]["phases"]:
+                        phase["value"]["default_to_open"] = phase_count == 0
+                        phase_count = phase_count + 1
+        else:
+            raise Exception(
+                f"Page '{PAGE_SLUG}' not found. Unable to update default expanded/collapsed state of that page."
+            )
 
-    #     script_entry = ExecuteScript.create_script(command_name)
-
-    #     try:
-    #         self.create()
-    #         execution_log_text = (
-    #             "Dawson How to update contact information page updated successfully."
-    #         )
-    #         script_entry.execution_status = "SUCCESS"
-    #         script_entry.execution_log = execution_log_text
-    #         script_entry.save()
-
-    #     except Exception as e:
-    #         logger.error(e)
-    #         script_entry.execution_status = "FAILURE"
-    #         script_entry.execution_log = f"<strong>Error:</strong> {e}"
-    #         script_entry.save()
-    #         raise
+        page.save_revision().publish()
 
     def run(self):
         """Create the Dawson How to troubleshoot file upload errors page and its resource cards"""
@@ -295,7 +285,13 @@ class DawsonHowToUpdateContactInfo(PageInitializer):
         retitled = self._run_once(
             REMOVE_NAVIGATION_RIBBON_COMMAND_NAME, self.remove_navigation_ribbon
         )
-        if not (created or updated or restored or retitled):
+        set_default_expanded_collapsed = self._run_once(
+            UPDATE_DEFAULT_EXPAND_COLLAPSE_COMMAND_NAME,
+            self.update_default_expand_collapse,
+        )
+        if not (
+            created or updated or restored or retitled or set_default_expanded_collapsed
+        ):
             return 0
 
     def _check_parent(self):

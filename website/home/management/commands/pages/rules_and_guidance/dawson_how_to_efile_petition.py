@@ -20,6 +20,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
     TITLE = "How to e-file a petition"
     SCRIPT_NAME = "WAG-1450: Populate e-file petition guide timeline and instructions"
     RESOURCE_SCRIPT_NAME = "WAG-1485: Add related resources to How to e-file a petition"
+    UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME = "WAG-1508: Update initial expanded/collapsed state for 'How to e-file a petition'"
     INFO_ICON_SCRIPT_NAME = "WAG-1485: Fix e-file resource info icon rendering"
     BREADCRUMB_TITLE = "DAWSON User Guides & Electronic Filing Instructions"
     ELECTRONICALLY_FILE_SCRIPT_NAME = (
@@ -505,6 +506,28 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
         page.save_revision().publish()
         logger.info("%s the '%s' page.", action, self.TITLE)
 
+    def update_default_expand_collapse(self):
+        existing_page = Page.objects.filter(slug=self.SLUG).first()
+        if existing_page:
+            page = existing_page.specific
+            if not isinstance(page, PetitionerExperiencePage):
+                raise TypeError(
+                    f"Page '{self.SLUG}' must be a Petitioner Experience page."
+                )
+
+            for block in page.body.raw_data:
+                if block["type"] == "detailed_timeline":
+                    phase_count = 0
+                    for phase in block["value"]["phases"]:
+                        phase["value"]["default_to_open"] = phase_count == 0
+                        phase_count = phase_count + 1
+        else:
+            raise Exception(
+                f"Page '{self.SLUG}' not found. Unable to update default expanded/collapsed state of that page."
+            )
+
+        page.save_revision().publish()
+
     def _check_parent(self):
         for slug in ("dawson-user-guides", "petitioners-prepare-to-file"):
             if not Page.objects.filter(slug=slug).exists():
@@ -570,7 +593,18 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
             self.update_phases,
             self._check_resource_page,
         )
-        if not (created or resources or info_icon or electronically_file):
+        update_default_expand_collapse_state = self._run_once(
+            self.UPDATE_DEFAULT_EXPAND_COLLAPSE_SCRIPT_NAME,
+            self.update_default_expand_collapse,
+            self._check_resource_page,
+        )
+        if not (
+            created
+            or resources
+            or info_icon
+            or electronically_file
+            or update_default_expand_collapse_state
+        ):
             return 0
 
 
