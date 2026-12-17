@@ -43,6 +43,9 @@ from .petitioners_definitions_button import (
 from .petitioners_prepare_to_file_efile_link import (
     PetitionersPrepareToFileEfileLinkUpdater as PetitionersPrepareToFileEfileLinkUpdater,
 )
+from .side_card_sort_order_updater import (
+    SideCardSortOrderUpdater as SideCardSortOrderUpdater,
+)
 from .dawson_how_to_efile_petition import (
     DawsonHowToEfilePetition as DawsonHowToEfilePetition,
 )
