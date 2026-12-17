@@ -20,6 +20,12 @@ def rows(*pairs):
 
 
 @pytest.fixture
+def update_github_sha_setting(settings):
+    # The admin base template's build-info context processor requires this.
+    settings.GITHUB_SHA = "0000000"
+
+
+@pytest.fixture
 def home(db):
     Locale.objects.get_or_create(language_code="en")
     root = Page.get_first_root_node() or Page.add_root(title="Root", slug="root")
@@ -87,7 +93,9 @@ def test_rejects_redirecting_to_itself(redirect_page, url):
     assert "default_redirect_url" in error.value.message_dict
 
 
-def test_serves_redirect_data_and_no_script_links(client, redirect_page):
+def test_serves_redirect_data_and_no_script_links(
+    client, redirect_page, update_github_sha_setting
+):
     response = client.get("/old-faqs/")
     html = response.content.decode()
 
@@ -104,7 +112,9 @@ def test_serves_redirect_data_and_no_script_links(client, redirect_page):
     assert 'href="/help#FAQS24"' in html
 
 
-def test_url_without_trailing_slash_gets_slash_added(client, redirect_page):
+def test_url_without_trailing_slash_gets_slash_added(
+    client, redirect_page, update_github_sha_setting
+):
     response = client.get("/old-faqs")
     assert response.status_code == 301
     assert response["Location"] == "/old-faqs/"
@@ -120,7 +130,9 @@ def test_excluded_from_sitemap(redirect_page):
     assert redirect_page.get_sitemap_urls() == []
 
 
-def test_excluded_from_site_search(client, home, redirect_page):
+def test_excluded_from_site_search(
+    client, home, redirect_page, update_github_sha_setting
+):
     other = home.add_child(instance=Page(title="Old FAQs archive", slug="archive"))
 
     with patch("search.views.Page.objects.live") as live:
