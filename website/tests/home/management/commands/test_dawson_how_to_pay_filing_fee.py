@@ -96,7 +96,10 @@ def test_run_creates_the_guide(user_guides_page):
         "number",
         "info",
     ]
-    assert not any(phase.value["default_to_open"] for phase in phases)
+    assert all(
+        phase.value["default_to_open"] == (idx == 0)
+        for idx, phase in enumerate(timeline["phases"])
+    )
     assert all(not phase.value["your_tasks"] for phase in phases)
     assert (
         ExecuteScript.objects.get(command_name=SCRIPT_NAME).execution_status
@@ -247,7 +250,7 @@ def test_run_rejects_a_page_that_is_not_a_petitioner_experience_page(
 def test_run_is_skipped_when_it_has_already_run(user_guides_page):
     DawsonHowToPayFilingFee().run()
 
-    assert DawsonHowToPayFilingFee().run() == 0
+    assert DawsonHowToPayFilingFee().run() is None
     assert ExecuteScript.objects.filter(command_name=SCRIPT_NAME).count() == 1
 
 
