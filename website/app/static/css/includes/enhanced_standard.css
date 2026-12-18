@@ -1095,6 +1095,28 @@ description text */
     }
 }
 
+/* Quick access tiles at the top of the page (8pt grid, per UX):
+   32px from the intro text to the tiles, 24px between tiles, 32px from the
+   tiles to the "Topic-Specific Guides" header, 8px from that header to its text.
+   The .enhanced-page prefix outranks the PE and quick access tile rules. */
+.enhanced-page.dawson-user-guides-page .grid-row.side-card-layout {
+    margin-top: 32px;
+}
+
+.enhanced-page.dawson-user-guides-page .quick-access-tiles-grid {
+    gap: 24px;
+    margin-top: 0;
+}
+
+.enhanced-page.dawson-user-guides-page .quick-access-tiles-container ~ .quick-access-tiles-container {
+    margin-top: 24px;
+}
+
+.enhanced-page.dawson-user-guides-page .get-started-row {
+    margin-top: 32px;
+    margin-bottom: 8px;
+}
+
 @media (max-width: 768px) {
     .dawson-user-guides-page .info-card .title {
         font-size: 18px;
