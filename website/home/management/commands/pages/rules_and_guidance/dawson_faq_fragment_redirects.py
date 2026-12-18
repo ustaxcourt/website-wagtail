@@ -113,7 +113,7 @@ class DawsonFaqFragmentRedirectsSeeder:
         created = 0
         skipped_rules = []
         for old_path, fallback_path, rules in DAWSON_FAQ_REDIRECTS:
-            if FragmentRedirect.objects.filter(old_path__iexact=old_path).exists():
+            if FragmentRedirect.objects.filter(old_path=old_path).exists():
                 logger.info("A fragment redirect for %s already exists.", old_path)
                 continue
             redirect = FragmentRedirect.objects.create(
