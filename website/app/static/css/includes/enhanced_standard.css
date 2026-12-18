@@ -1105,7 +1105,7 @@ description text */
 
 .enhanced-page.dawson-user-guides-page .quick-access-tiles-grid {
     gap: 24px;
-    margin-top: 0;
+    margin: 0; /* the tablet and mobile rules in the tile block add 16-20px */
 }
 
 .enhanced-page.dawson-user-guides-page .quick-access-tiles-container ~ .quick-access-tiles-container {
@@ -1130,5 +1130,14 @@ description text */
 @media (max-width: 768px) {
     .dawson-user-guides-page .info-card .title {
         font-size: 18px;
+    }
+
+    /* Mobile: cards stack with 24px between them, including across rows. */
+    .dawson-user-guides-page .info-cards {
+        gap: 24px;
+    }
+
+    .dawson-user-guides-page .info-cards:has(+ .info-cards) {
+        margin-bottom: 24px;
     }
 }
