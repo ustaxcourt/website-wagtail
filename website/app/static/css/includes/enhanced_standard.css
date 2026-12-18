@@ -1117,6 +1117,16 @@ description text */
     margin-bottom: 8px;
 }
 
+/* 24px from the "Topic-Specific Guides" text to the first section banner, and
+   24px from the last row of cards in a section to the next banner. */
+.enhanced-page.dawson-user-guides-page .side-card-main > p {
+    margin-bottom: 24px;
+}
+
+.enhanced-page.dawson-user-guides-page .info-cards:has(+ .section-header) {
+    margin-bottom: 24px;
+}
+
 @media (max-width: 768px) {
     .dawson-user-guides-page .info-card .title {
         font-size: 18px;
