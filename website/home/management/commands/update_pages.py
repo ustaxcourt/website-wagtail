@@ -34,7 +34,6 @@ from home.management.commands.pages.rules_and_guidance import (
     PetitionersDefinitionsButtonUpdater,
     PetitionersPrepareToFileEfileLinkUpdater,
     SideCardSortOrderUpdater,
-    DawsonFaqFragmentRedirectsSeeder,
     DawsonHowToEfilePetition,
     DawsonHowToPayFilingFee,
     DawsonTroubleshootFileUploads,
@@ -79,7 +78,6 @@ pages_to_update = (
         DawsonHowToViewDashboard,
         DawsonUserGuidesPageInitializer,
         SideCardSortOrderUpdater,
-        DawsonFaqFragmentRedirectsSeeder,
     ]
     + [PetitionersRedirectInitializer]
     + [NavigationRibbonUpdater]
