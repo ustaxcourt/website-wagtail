@@ -822,7 +822,11 @@ body:has(.petitioner-page-heading) .definitions-btn .button-contents {
         .dawson-how-to-search-for-a-case-page,
         .dawson-how-to-pay-filing-fee-page,
         .dawson-how-to-search-for-an-order-page,
-        .dawson-how-to-view-dashboard-page
+        .dawson-how-to-view-dashboard-page,
+        .dawson-how-to-update-contact-info-page,
+        .dawson-how-to-search-for-an-opinion-page,
+        .dawson-troubleshoot-file-uploads-page,
+        .dawson-how-to-e-file-a-petition-page
     ) .petitioner-resource-items > div[role="listitem"]:only-of-type {
             grid-column: 1 / -1;
         }
