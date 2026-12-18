@@ -40,12 +40,12 @@ more than one of these can share a page.
                         <span class="faq__toggle" aria-hidden="true">
                             <span class="material-symbols-outlined faq__chevron">keyboard_arrow_down</span>
                         </span>
-                        <h3 class="faq__question">
+                        <h2 class="faq__question">
                             <a href="#{{ item.anchortag }}"
                                aria-expanded="false"
                                aria-controls="{{ faq_id }}-answer-{{ forloop.counter }}"
                                data-faq-link>{{ item.question }}</a>
-                        </h3>
+                        </h2>
                         {# Shown only while the question is expanded (see faq.css). #}
                         <button type="button" class="faq__print" data-faq-print>
                             <i class="fa-solid fa-print faq__print-icon" aria-hidden="true"></i>

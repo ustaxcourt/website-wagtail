@@ -13,9 +13,18 @@ from home.models import SideCard
 logger = logging.getLogger(__name__)
 
 
+# SideCard is an Orderable whose sort_order is NULL unless set, so rows with the
+# same (NULL) value come back in whatever order the database picks. Set it
+# explicitly: Helpful Links, then Clerk's Office, then Need Legal Help?.
+HELPFUL_LINKS_SORT_ORDER = 0
+CLERKS_OFFICE_SORT_ORDER = 1
+NEED_LEGAL_HELP_SORT_ORDER = 2
+
+
 def add_clerks_office_side_card(initializer, page):
     SideCard.objects.create(
         page=page,
+        sort_order=CLERKS_OFFICE_SORT_ORDER,
         header_title="Clerk's Office",
         introductory_text="<p>For questions about filing a petition</p>",
         color="blue",
@@ -79,6 +88,7 @@ def add_need_legal_help_side_card(initializer, page):
 
     SideCard.objects.create(
         page=page,
+        sort_order=NEED_LEGAL_HELP_SORT_ORDER,
         header_title="Need Legal Help?",
         introductory_text=(
             "<p>Low Income Taxpayer Clinics (LITCs) provide free or low-cost "
@@ -186,6 +196,7 @@ def add_helpful_links_side_card(initializer, page):
 
     SideCard.objects.create(
         page=page,
+        sort_order=HELPFUL_LINKS_SORT_ORDER,
         header_title="Helpful Links",
         color="blue",
         link_display_style="plain_links",

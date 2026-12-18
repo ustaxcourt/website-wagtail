@@ -108,7 +108,7 @@ class PetitionersPrepareToFilePageInitializer(PageInitializer):
                             },
                             {
                                 "type": "paragraph",
-                                "value": '<p>PLEASE NOTE: <strong><a href="/efile-a-petition">Here are the electronic filing instructions</a></strong> to help you navigate and utilize DAWSON, the United States Tax Court’s electronic filing system.</p>',
+                                "value": '<p>PLEASE NOTE: <strong><a href="/dawson-how-to-e-file-a-petition">Here are the electronic filing instructions</a></strong> to help you navigate and utilize DAWSON, the United States Tax Court’s electronic filing system.</p>',
                             },
                         ],
                     },
