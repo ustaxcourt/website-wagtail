@@ -229,3 +229,14 @@ class TestRender:
         assert "data-faq" not in html
         assert "question-answer-block" in html
         assert "How do I file" in html
+
+    def test_without_filter_section_headings_are_tab_stops_without_exposed_links(self):
+        """VoiceOver announces a link in the heading instead of the heading level."""
+        html = self.render(display_filter_section=False)
+        assert html.count('id="file"') == 1
+        heading = re.search(r'<h3 id="file" tabindex="0">(.*?)</h3>', html, re.S)
+        links = re.findall(r"<a .*?</a>", heading.group(1), re.S)
+        assert len(links) == 1
+        assert 'tabindex="-1" aria-hidden="true"' in links[0]
+        assert "How do I file" not in links[0]
+        assert "How do I file" in heading.group(1)
