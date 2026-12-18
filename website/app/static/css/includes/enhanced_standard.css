@@ -1066,3 +1066,37 @@ description text */
         font-size: 14px;
     }
 }
+
+/* DAWSON User Guides landing page: match Figma. This page shares the PE card
+   styles above, so these rules are scoped to it to keep PE pages unchanged. */
+.dawson-user-guides-page .info-card .card-header {
+    gap: 16px;
+}
+
+.dawson-user-guides-page .info-card .title {
+    font-size: 22px;
+}
+
+/* Body text is 16px on these pages (the global p rule in app.css is 17px). */
+.dawson-user-guides-page p,
+.dawson-user-guides-page .quick-access-tile p,
+.dawson-user-guides-page .info-card .description {
+    font-size: 16px;
+}
+
+/* 32px between a row of cards and the row that follows it in the same section. */
+.dawson-user-guides-page .info-cards:has(+ .info-cards) {
+    margin-bottom: 32px;
+}
+
+@media (min-width: 1025px) {
+    .dawson-user-guides-page .info-cards {
+        gap: 32px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dawson-user-guides-page .info-card .title {
+        font-size: 18px;
+    }
+}
