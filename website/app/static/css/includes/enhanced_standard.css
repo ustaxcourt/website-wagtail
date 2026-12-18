@@ -1112,6 +1112,14 @@ description text */
     margin-top: 24px;
 }
 
+/* The tile block sizes its 3 columns assuming a 16px gap. With a 24px gap three
+   columns no longer fit and the third tile wraps, so size them for 24px. */
+@media (min-width: 993px) {
+    .enhanced-page.dawson-user-guides-page .quick-access-tiles-grid[data-max-columns="3"] {
+        grid-template-columns: repeat(auto-fit, minmax(calc(33.3% - 16px), 1fr));
+    }
+}
+
 .enhanced-page.dawson-user-guides-page .get-started-row {
     margin-top: 32px;
     margin-bottom: 8px;
