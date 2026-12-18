@@ -327,7 +327,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                 "type": "phase",
                 "value": {
                     "title": "Create a DAWSON Account",
-                    "default_to_open": True,
+                    "default_to_open": False,
                     "bubble_content": "number",
                     "instructions": (
                         "<p>To file electronically, first create a DAWSON account and verify your email address. Individuals representing themselves should create an account.</p>"
@@ -361,7 +361,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                 "type": "phase",
                 "value": {
                     "title": "Start Your Case and File Your Petition",
-                    "default_to_open": True,
+                    "default_to_open": False,
                     "bubble_content": "number",
                     "instructions": (
                         "<p>Once you have created your account, you can file the petition electronically in DAWSON. Select Create a Case.</p>"
@@ -384,7 +384,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                 "type": "phase",
                 "value": {
                     "title": "Electronically File Documents and Other Actions in DAWSON",
-                    "default_to_open": True,
+                    "default_to_open": False,
                     "bubble_content": "number",
                     "instructions": (
                         # "<p>After filing, use DAWSON to:</p>"
@@ -406,12 +406,12 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                             faq_url,
                         ),
                         self._faq(
-                            "How do I check on the status of my case?",
+                            "How can I check on the status of my case?",
                             "You can check the status of your case through DAWSON, the United States Tax Court's electronic filing and case management system.",
                             faq_url,
                         ),
                         self._faq(
-                            "How do I update my contact information in DAWSON?",
+                            "How do I change my contact information in DAWSON?",
                             "Update your email, mailing address, or phone information through My Account within DAWSON.",
                             faq_url,
                         ),
