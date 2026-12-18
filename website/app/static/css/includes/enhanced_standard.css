@@ -1182,8 +1182,29 @@ description text */
     }
 }
 
+/* Tablet tiles (Figma): the document tiles and the video tiles flow as one set, two
+   across with 32px gaps, and the last tile spans the full row (2 + 2 + 1). Like the
+   cards above, the two tile groups are dissolved into the section's grid, and the
+   tile grid has a <style> element before each tile, so tiles are matched by element
+   type. With two groups (3 + k tiles) the last tile spans when k is even; with one
+   group it spans when the count is odd. */
 @media (min-width: 769px) and (max-width: 992px) {
-    .enhanced-page.dawson-user-guides-page .quick-access-tiles-grid > div:last-of-type:nth-of-type(odd) {
+    .enhanced-page.dawson-user-guides-page .side-card-main > .quick-access-tiles-container,
+    .enhanced-page.dawson-user-guides-page .side-card-main > .quick-access-tiles-container > .quick-access-tiles-grid {
+        display: contents;
+    }
+
+    .enhanced-page.dawson-user-guides-page .quick-access-tiles-grid > [role="listitem"] {
+        margin-bottom: 32px;
+    }
+
+    /* The last tile's 32px margin is the gap above this row. */
+    .enhanced-page.dawson-user-guides-page .side-card-main > .get-started-row {
+        margin-top: 0;
+    }
+
+    .enhanced-page.dawson-user-guides-page .side-card-main:not(:has(.quick-access-tiles-container ~ .quick-access-tiles-container)) .quick-access-tiles-grid > div:last-of-type:nth-of-type(odd),
+    .enhanced-page.dawson-user-guides-page .side-card-main > .quick-access-tiles-container ~ .quick-access-tiles-container > .quick-access-tiles-grid > div:last-of-type:nth-of-type(even) {
         grid-column: 1 / -1;
     }
 }
