@@ -357,6 +357,24 @@ class TestMiddleware:
     def test_post_is_not_redirected(self, client, redirect):
         assert client.post("/dawson-faqs-case-management/").status_code == 404
 
+    @pytest.mark.parametrize("is_permanent,status", [(True, 301), (False, 302)])
+    def test_wagtail_redirect_at_the_old_path_wins(
+        self, client, home, redirect, is_permanent, status
+    ):
+        """
+        FragmentRedirect.clean() refuses a path a Wagtail redirect already uses,
+        but nothing stops a Wagtail redirect being added at that path later (by
+        hand, or automatically when a page is moved). It must still apply.
+        """
+        Redirect.objects.create(
+            old_path="/dawson-faqs-case-management",
+            redirect_link="/somewhere-else/",
+            is_permanent=is_permanent,
+        )
+        response = client.get("/dawson-faqs-case-management/")
+        assert response.status_code == status
+        assert response["Location"] == "/somewhere-else/"
+
     def test_without_fallback_page_shows_link_home(self, client, home, redirect):
         redirect.fallback_page.delete()
         response = client.get("/dawson-faqs-case-management/")
@@ -438,3 +456,43 @@ class TestAdminViews:
         assert response.status_code == 302
         rule = FragmentRedirectRule.objects.get()
         assert (rule.target_page, rule.external_url) == (None, TODAYS_ORDERS)
+
+    def test_edit_view_rejects_new_fragment_matching_an_unchanged_rule(
+        self, admin, home
+    ):
+        """
+        An existing rule the editor didn't touch still counts: adding #FAQS1
+        next to a saved FAQS1 must be a form error, not a database error.
+        """
+        redirect = make_redirect(home, rules=[("FAQS1", home, "")])
+        existing = redirect.rules.get()
+        data = self.add_form_data(home, ["FAQS1", "#FAQS1"])
+        data.update({"rules-INITIAL_FORMS": "1", "rules-0-id": str(existing.pk)})
+        response = admin.post(
+            reverse("wagtailsnippets_home_fragmentredirect:edit", args=[redirect.pk]),
+            data,
+        )
+        assert response.status_code == 200
+        assert "Another rule already uses this fragment." in response.content.decode()
+        assert list(redirect.rules.values_list("pk", "fragment")) == [
+            (existing.pk, "FAQS1")
+        ]
+
+    def test_edit_view_allows_reusing_the_fragment_of_a_deleted_rule(self, admin, home):
+        redirect = make_redirect(home, rules=[("FAQS1", home, "")])
+        existing = redirect.rules.get()
+        data = self.add_form_data(home, ["FAQS1", "#FAQS1"])
+        data.update(
+            {
+                "rules-INITIAL_FORMS": "1",
+                "rules-0-id": str(existing.pk),
+                "rules-0-DELETE": "1",
+            }
+        )
+        response = admin.post(
+            reverse("wagtailsnippets_home_fragmentredirect:edit", args=[redirect.pk]),
+            data,
+        )
+        assert response.status_code == 302
+        assert list(redirect.rules.values_list("fragment", flat=True)) == ["FAQS1"]
+        assert not redirect.rules.filter(pk=existing.pk).exists()

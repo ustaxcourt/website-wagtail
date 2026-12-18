@@ -11,8 +11,9 @@ class FragmentRedirectMiddleware:
     Serve the fragment redirect interstitial for paths that would otherwise 404.
 
     Like Wagtail's RedirectMiddleware, this only acts on a 404, so a page that is
-    still published at the old path always wins. List it after RedirectMiddleware:
-    responses pass back up the list, so this one sees the 404 first.
+    still published at the old path always wins. List it before RedirectMiddleware:
+    responses pass back up the list, so a Wagtail redirect at the same path turns
+    the 404 into a 301/302 before this one sees it, and wins too.
     """
 
     def __init__(self, get_response):

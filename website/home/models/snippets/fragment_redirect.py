@@ -95,6 +95,8 @@ class FragmentRedirectForm(WagtailAdminModelForm):
 
         The inline formset's own uniqueness check compares the raw input, so
         "FAQS1" and "#FAQS1" would pass it and then fail the database constraint.
+        Saved rules the editor didn't touch count too, since they stay in the
+        database; only blank new rows and rules being deleted are left out.
         """
         cleaned_data = super().clean()
         rules = self.formsets.get("rules")
@@ -102,7 +104,8 @@ class FragmentRedirectForm(WagtailAdminModelForm):
             return cleaned_data
         seen = set()
         for form in rules.forms:
-            if not form.has_changed() or form.cleaned_data.get("DELETE"):
+            is_blank_new_row = form.instance.pk is None and not form.has_changed()
+            if is_blank_new_row or form.cleaned_data.get("DELETE"):
                 continue
             fragment = form.instance.fragment
             if fragment in seen:
