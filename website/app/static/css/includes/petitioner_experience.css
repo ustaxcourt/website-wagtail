@@ -144,7 +144,7 @@ h2 a {
 .dawson-efile-guide .petitioner-page-heading {
     flex-direction: column;
     align-items: stretch;
-    row-gap: 15px;
+    row-gap: 16px;
     margin-bottom: 0;
 }
 
@@ -157,7 +157,7 @@ h2 a {
 .dawson-efile-guide .petitioner-page-heading-title {
     display: flex;
     flex-direction: column;
-    row-gap: 15px;
+    row-gap: 16px;
 }
 
 .dawson-efile-guide .petitioner-page-heading h1 {
@@ -167,7 +167,7 @@ h2 a {
 }
 
 .dawson-efile-guide .grid-row.side-card-layout {
-    margin-top: 15px;
+    margin-top: 16px;
 }
 
 @media (min-width: 1201px) {
@@ -822,7 +822,11 @@ body:has(.petitioner-page-heading) .definitions-btn .button-contents {
         .dawson-how-to-search-for-a-case-page,
         .dawson-how-to-pay-filing-fee-page,
         .dawson-how-to-search-for-an-order-page,
-        .dawson-how-to-view-dashboard-page
+        .dawson-how-to-view-dashboard-page,
+        .dawson-how-to-update-contact-info-page,
+        .dawson-how-to-search-for-an-opinion-page,
+        .dawson-troubleshoot-file-uploads-page,
+        .dawson-how-to-e-file-a-petition-page
     ) .petitioner-resource-items > div[role="listitem"]:only-of-type {
             grid-column: 1 / -1;
         }

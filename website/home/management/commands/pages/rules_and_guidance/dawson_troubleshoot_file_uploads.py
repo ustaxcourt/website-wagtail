@@ -270,7 +270,8 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                         "To use DAWSON, you only need an internet connection and a "
                                         "current web browser. DAWSON works with Chrome, Microsoft "
                                         "Edge, Firefox, and Safari. You do not need to install any "
-                                        "software.",
+                                        "software. "
+                                        'View <a href="/petitioners-help">full FAQ</a> for more details.',
                                     ),
                                 ],
                             ),
@@ -315,7 +316,7 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                         "containing high-resolution images or digitized signatures. "
                                         "Documents must be uploaded without encryption or password "
                                         "protection. View "
-                                        '<a href="/dawson-faqs-case-management#FAQS7">full FAQ</a> for more details.',
+                                        '<a href="/petitioners-help">full FAQ</a> for more details.',
                                     ),
                                 ],
                             ),
@@ -348,7 +349,7 @@ class DawsonTroubleshootFileUploads(PageInitializer):
                                         "directly. To check whether DAWSON is operating normally or "
                                         "to view scheduled maintenance, visit the "
                                         '<a href="https://status.ustaxcourt.gov/">system status page</a>. '
-                                        'View <a href="/dawson-faqs-basics#FAQS4">full FAQ</a> for more details.',
+                                        'View <a href="/petitioners-help">full FAQ</a> for more details.',
                                     ),
                                 ],
                             ),
