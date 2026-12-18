@@ -1135,12 +1135,50 @@ description text */
     margin-bottom: 24px;
 }
 
-/* Tablet widths wrap three cards or tiles 2 + 1, which leaves an empty slot beside
-   the last one. Let a lone last item span the full row instead. The tile grid has a
-   <style> element before each tile, so match by element type, not child position. */
+/* Tablet widths: cards flow two across, and only the last card of a section spans the
+   full row when the section has an odd number of cards. A section's cards come in
+   groups of up to 3 (.info-cards), so the groups are dissolved (display: contents)
+   and the cards flow in one grid. Without this, the third card of the first group
+   would span the row in the middle of the section. Every group but the last is full
+   (3 cards), which is how the selectors below work out odd and even. Spacing matches
+   the desktop rules: 24px under the section header and above the next one, 32px
+   between rows. The grid's -32px bottom margin cancels the last row's 32px. */
 @media (min-width: 769px) and (max-width: 1024px) {
-    .dawson-user-guides-page .info-cards .info-card:last-of-type:nth-of-type(odd) {
-        flex: 1 1 100%;
+    .enhanced-page.dawson-user-guides-page .side-card-main {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+        margin-bottom: -32px;
+    }
+
+    .enhanced-page.dawson-user-guides-page .side-card-main > :not(.info-cards) {
+        grid-column: 1 / -1;
+    }
+
+    .enhanced-page.dawson-user-guides-page .side-card-main > .info-cards {
+        display: contents;
+    }
+
+    .enhanced-page.dawson-user-guides-page .side-card-main .info-card {
+        margin: 0 0 32px;
+        flex: none;
+    }
+
+    .enhanced-page.dawson-user-guides-page .side-card-main > .section-header + .info-cards > .info-card:nth-of-type(-n + 2) {
+        margin-top: 24px;
+    }
+
+    .enhanced-page.dawson-user-guides-page .side-card-main > .info-cards + .section-header {
+        margin-top: -8px;
+    }
+
+    /* One group: the last card spans when the group has 1 or 3 cards. */
+    .dawson-user-guides-page .side-card-main > .section-header + .info-cards:not(:has(+ .info-cards)) > .info-card:last-of-type:nth-of-type(odd),
+    /* Two groups (3 + k cards): the last card spans when k is 2. */
+    .dawson-user-guides-page .side-card-main > .section-header + .info-cards + .info-cards:not(:has(+ .info-cards)) > .info-card:last-of-type:nth-of-type(even),
+    /* Three groups (6 + k cards): the last card spans when k is odd. */
+    .dawson-user-guides-page .side-card-main > .info-cards + .info-cards + .info-cards:not(:has(+ .info-cards)) > .info-card:last-of-type:nth-of-type(odd) {
+        grid-column: 1 / -1;
     }
 }
 
