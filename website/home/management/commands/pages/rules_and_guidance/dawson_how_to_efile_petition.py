@@ -406,7 +406,7 @@ class DawsonHowToEfilePetitionPageInitializer(PageInitializer):
                             faq_url,
                         ),
                         self._faq(
-                            "How do I check on the status of my case?",
+                            "How can I check on the status of my case?",
                             "You can check the status of your case through DAWSON, the United States Tax Court's electronic filing and case management system.",
                             faq_url,
                         ),
