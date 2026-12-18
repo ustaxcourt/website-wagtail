@@ -151,6 +151,19 @@ def test_does_not_change_an_existing_redirect(site):
     assert FragmentRedirect.objects.count() == len(OLD_PATHS)
 
 
+def test_an_existing_redirect_with_different_casing_is_not_duplicated(site):
+    existing = FragmentRedirect.objects.create(old_path="/DAWSON-FAQS-BASICS")
+
+    DawsonFaqFragmentRedirectsSeeder().run()
+
+    assert (
+        FragmentRedirect.objects.filter(old_path__iexact="/dawson-faqs-basics").count()
+        == 1
+    )
+    existing.refresh_from_db()
+    assert existing.rules.count() == 0
+
+
 def test_runs_only_once(site):
     DawsonFaqFragmentRedirectsSeeder().run()
     FragmentRedirect.objects.all().delete()
