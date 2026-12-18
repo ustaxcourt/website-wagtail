@@ -85,7 +85,7 @@ DAWSON_PAGES = [
         DawsonHowToViewDashboard,
         "dawson-how-to-view-dashboard",
         "WAG-1448: Populate How to view the DAWSON dashboard guide",
-        0,
+        None,
     ),
 ]
 

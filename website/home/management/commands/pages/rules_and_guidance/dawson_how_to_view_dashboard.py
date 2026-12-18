@@ -318,7 +318,7 @@ class DawsonHowToViewDashboard(PageInitializer):
         for script_name, function_to_call in script_and_function_list:
             if ExecuteScript.command_exists(script_name):
                 logger.info(f"Script '{script_name}' already exists. Skipping.")
-                return 0
+                continue
 
             # An editor's unpublished draft on the placeholder is invisible to the empty-body
             # check, so defer (without recording the script) rather than publish over it.
