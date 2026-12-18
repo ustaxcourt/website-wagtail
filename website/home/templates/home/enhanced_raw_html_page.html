@@ -5,7 +5,7 @@
         {% for qa in block.value %}
             <li>
                 <a href="{{ page_url }}#{{ qa.anchortag }}">
-                    <i class="fa-solid fa-circle-info"></i>{{ qa.question }}
+                    <i class="fa-solid fa-circle-info margin-right-1" aria-hidden="true"></i>{{ qa.question }}
                 </a>
             </li>
         {% endfor %}
