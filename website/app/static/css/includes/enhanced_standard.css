@@ -1135,6 +1135,21 @@ description text */
     margin-bottom: 24px;
 }
 
+/* Tablet widths wrap three cards or tiles 2 + 1, which leaves an empty slot beside
+   the last one. Let a lone last item span the full row instead. The tile grid has a
+   <style> element before each tile, so match by element type, not child position. */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .dawson-user-guides-page .info-cards .info-card:last-of-type:nth-of-type(odd) {
+        flex: 1 1 100%;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 992px) {
+    .enhanced-page.dawson-user-guides-page .quick-access-tiles-grid > div:last-of-type:nth-of-type(odd) {
+        grid-column: 1 / -1;
+    }
+}
+
 @media (max-width: 768px) {
     .dawson-user-guides-page .info-card .title {
         font-size: 18px;
