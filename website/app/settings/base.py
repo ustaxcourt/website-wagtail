@@ -82,9 +82,6 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "app.middleware.CachedWhiteNoiseMiddleware",
-    # Responses pass back up this list, so RedirectMiddleware (listed last) sees
-    # a 404 first: a Wagtail redirect wins over a fragment redirect at the same path.
-    "home.middleware.FragmentRedirectMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
 ]
 
