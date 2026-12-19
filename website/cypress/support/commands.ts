@@ -24,11 +24,13 @@
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
 import { Result } from 'axe-core';
+import { checkNoDoubleAnnouncements } from './screen_reader';
 
 declare global {
   namespace Cypress {
     interface Chainable {
       adminLogin(username: string, password: string): Chainable<void>;
+      visitAndOpenScheduleDialog(url: string): Chainable<void>;
     }
   }
 }
@@ -53,6 +55,24 @@ cy.url({ timeout: 10000 }).should((url) => {
   });
 });
 
+// Visits a Wagtail page editor and opens the "Set publishing schedule" dialog.
+// Wagtail reopens the last-used side panel from localStorage, so the Status
+// panel is opened through that key rather than by clicking its toggle (a click
+// would close it again if it was already open).
+Cypress.Commands.add('visitAndOpenScheduleDialog', (url: string) => {
+  cy.visit(url, {
+    onBeforeLoad(win) {
+      win.localStorage.setItem('wagtail:side-panel-open', 'status');
+    },
+  });
+  cy.get('[data-side-panel="status"]').should('be.visible');
+  cy.get('[data-side-panel="status"] [data-a11y-dialog-show="schedule-publishing-dialog"]')
+    .filter(':visible')
+    .first()
+    .click();
+  cy.get('#schedule-publishing-dialog').should('be.visible');
+});
+
 export function terminalLog(violations: Result[]): void {
   const violationData = violations.map(
     ({ description, id, impact, nodes }) => ({
@@ -67,6 +87,8 @@ export function terminalLog(violations: Result[]): void {
 }
 
 
+// Runs axe, then checks that a screen reader doesn't read anything twice
+// (e.g. a hidden radio and its visible label); see support/screen_reader.ts.
 export function checkA11y(context?: any, options: Record<string, unknown> = {}) {
   cy.injectAxe();
   // hack: tweak any statuspage.io message so it doesn't cause A11y test to fail
@@ -80,6 +102,7 @@ export function checkA11y(context?: any, options: Record<string, unknown> = {}) 
         },
         terminalLog,
     );
+    checkNoDoubleAnnouncements(typeof context === 'string' ? context : 'body');
 }
 
 export function checkA11yWithModerate() {
@@ -93,6 +116,7 @@ export function checkA11yWithModerate() {
     },
     terminalLog,
   );
+  checkNoDoubleAnnouncements('body');
 }
 
 export function checkHeaderOrder() {
