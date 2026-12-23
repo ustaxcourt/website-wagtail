@@ -26,9 +26,16 @@
 import { Result } from 'axe-core';
 import { checkNoDoubleAnnouncements } from './screen_reader';
 
+export interface AdminPage {
+  id: number;
+  title: string;
+  meta: { type: string; has_children: boolean };
+}
+
 declare global {
   namespace Cypress {
     interface Chainable {
+      getAdminChildPages(parentId: number): Chainable<AdminPage[]>;
       adminLogin(username: string, password: string): Chainable<void>;
       visitAndOpenScheduleDialog(url: string): Chainable<void>;
     }
@@ -53,6 +60,21 @@ cy.url({ timeout: 10000 }).should((url) => {
     expect(url).not.to.include('/admin/login');
     expect(url).not.to.include('/admin/local-login');
   });
+});
+
+// Lists every direct child of a page, using the API behind the admin sidebar's
+// page explorer. Requires adminLogin first. This is an internal Wagtail API
+// (it replaced /admin/api/main/pages/ in Wagtail 8.1), so recheck it on upgrades.
+Cypress.Commands.add('getAdminChildPages', (parentId: number) => {
+  const fetchFrom = (offset: number, found: AdminPage[]): Cypress.Chainable<AdminPage[]> =>
+    cy.request(`/admin/api/explorer/${parentId}/?offset=${offset}`).then((response) => {
+      const { count, items } = response.body.children;
+      const pages = [...found, ...items];
+      return items.length > 0 && pages.length < count
+        ? fetchFrom(pages.length, pages)
+        : cy.wrap(pages, { log: false });
+    });
+  return fetchFrom(0, []);
 });
 
 // Visits a Wagtail page editor and opens the "Set publishing schedule" dialog.
