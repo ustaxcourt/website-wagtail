@@ -46,6 +46,9 @@ from .petitioners_prepare_to_file_efile_link import (
 from .side_card_sort_order_updater import (
     SideCardSortOrderUpdater as SideCardSortOrderUpdater,
 )
+from .dawson_faq_fragment_redirects import (
+    DawsonFaqFragmentRedirectsSeeder as DawsonFaqFragmentRedirectsSeeder,
+)
 from .dawson_how_to_efile_petition import (
     DawsonHowToEfilePetition as DawsonHowToEfilePetition,
 )
