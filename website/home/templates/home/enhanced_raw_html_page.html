@@ -5,7 +5,7 @@
         {% for qa in block.value %}
             <li>
                 <a href="{{ page_url }}#{{ qa.anchortag }}">
-                    <i class="fa-solid fa-circle-info"></i>{{ qa.question }}
+                    <i class="fa-solid fa-circle-info margin-right-1" aria-hidden="true"></i>{{ qa.question }}
                 </a>
             </li>
         {% endfor %}
@@ -13,10 +13,12 @@
     <hr />
     {% for qa in block.value %}
         <div class="question-answer-block">
-            <a href="{{ page_url }}#{{ qa.anchortag }}" title="{{ qa.question }}">
-                <div class="fa-solid fa-bookmark bookmark" id="{{ qa.anchortag }}"></div>
-            </a>
-            <h3>{{ qa.question }}</h3>
+            <h3 id="{{ qa.anchortag }}" tabindex="-1">
+                <a href="{{ page_url }}#{{ qa.anchortag }}" title="{{ qa.question }}" tabindex="-1" aria-hidden="true">
+                    <div class="fa-solid fa-bookmark bookmark"></div>
+                </a>
+                {{ qa.question }}
+            </h3>
         </div>
         <div>
             {% if qa.answer.rich_text %}<p>{{ qa.answer.rich_text|safe }}</p>{% endif %}
