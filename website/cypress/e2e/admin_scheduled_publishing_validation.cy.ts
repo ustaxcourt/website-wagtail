@@ -12,6 +12,7 @@
  */
 
 describe('Scheduled publishing panel renders a working date picker', () => {
+  const ROOT_PAGE_ID = 1;
   const ADMIN_USERNAME = Cypress.env('ADMIN_USERNAME') || 'admin';
   const ADMIN_PASSWORD = Cypress.env('ADMIN_PASSWORD') || 'ustcAdminPW!';
 
@@ -19,8 +20,10 @@ describe('Scheduled publishing panel renders a working date picker', () => {
     cy.adminLogin(ADMIN_USERNAME, ADMIN_PASSWORD);
 
     // Collect the "add page" URL of every page type that can be created under Home.
-    cy.request('/admin/api/main/pages/?slug=home').then((response) => {
-      const homeId = response.body.items[0].id;
+    cy.getAdminChildPages(ROOT_PAGE_ID).then((pages) => {
+      const home = pages.find((page) => page.meta.type === 'home.HomePage');
+      expect(home, 'Home page under the root page').to.exist;
+      const homeId = home!.id;
       cy.visit(`/admin/pages/${homeId}/add_subpage/`);
       return cy.get(`a[href*="/admin/pages/add/"][href$="/${homeId}/"]`).then(($links) => {
         const urls = $links

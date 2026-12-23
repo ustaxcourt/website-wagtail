@@ -5,15 +5,17 @@
  * expands the Home page children, and tests each page for editability.
  */
 
+import type { AdminPage } from '../support/commands';
+
 describe('Admin Page Edit Validation', () => {
+  const ROOT_PAGE_ID = 1;
   const ADMIN_USERNAME = Cypress.env('ADMIN_USERNAME') || 'admin';
   const ADMIN_PASSWORD = Cypress.env('ADMIN_PASSWORD') || 'ustcAdminPW!';
 
-  let allPages: any[] = [];
+  let allPages: AdminPage[] = [];
   let testResults: Array<{
     pageId: string;
     title: string;
-    slug?: string;
     status: 'success' | 'failed';
     error?: string;
   }> = [];
@@ -22,91 +24,31 @@ describe('Admin Page Edit Validation', () => {
     // Login to admin first
     cy.adminLogin(ADMIN_USERNAME, ADMIN_PASSWORD);
 
-    // Now collect pages
-    // Function to collect pages with pagination
-    const collectAllPages = (url: string, allPages: any[] = []): Cypress.Chainable<any[]> => {
-      return cy.request({
-        url: url,
-        headers: {
-          'Accept': 'application/json'
-        },
-        failOnStatusCode: false
-      }).then((response) => {
-        if (response.status !== 200) {
-          // If API fails, fallback to UI scraping
-          cy.log(`API request failed with status ${response.status}, falling back to UI scraping`);
-          return cy.wrap([] as any[]);
-        }
-
-        const pages = response.body.items || response.body.results || [];
-        const updatedPages = [...allPages, ...pages];
-
-
-        // Check if we have more pages to collect
-        const totalCount = response.body.meta?.total_count || response.body.count || pages.length;
-        const hasMore = updatedPages.length < totalCount;
-
-        if (hasMore) {
-          // Calculate next page parameters
-          const currentOffset = updatedPages.length;
-          const limit = pages.length || 20;
-          const nextUrl = `/admin/api/main/pages/?offset=${currentOffset}&limit=${limit}`;
-
-          return collectAllPages(nextUrl, updatedPages);
-        } else {
-          return cy.wrap(updatedPages as any[]);
-        }
+    // Walk the page tree from the root, collecting every page
+    const collectPagesUnder = (parentIds: number[], found: AdminPage[] = []): Cypress.Chainable<AdminPage[]> => {
+      if (parentIds.length === 0) {
+        return cy.wrap(found, { log: false });
+      }
+      const [parentId, ...rest] = parentIds;
+      return cy.getAdminChildPages(parentId).then((children) => {
+        const nextParents = children.filter((page) => page.meta.has_children).map((page) => page.id);
+        return collectPagesUnder([...rest, ...nextParents], [...found, ...children]);
       });
     };
 
-    // Start collecting from all pages (no child_of filter to get all pages)
-    collectAllPages(`/admin/api/main/pages/`).then((pages) => {
-      allPages = pages.filter((page: any) => page.id > 1); // Exclude root page
+    collectPagesUnder([ROOT_PAGE_ID]).then((pages) => {
+      allPages = pages;
+      cy.task('log', `Found ${allPages.length} pages to check`);
 
-      // If API failed and we have no pages, fallback to UI scraping
-      if (allPages.length === 0) {
-        cy.log('API collection failed, falling back to UI scraping');
-
-        // Visit the admin pages list
-        cy.visit('/admin/pages/');
-
-        // Wait for the page to load
-        cy.get('table', { timeout: 10000 }).should('be.visible');
-
-        // Extract page IDs from the UI
-        cy.get('table tbody tr[data-object-pk]').then(($rows) => {
-          const uiPages: any[] = [];
-          $rows.each((_index, row) => {
-            const pageId = parseInt(row.getAttribute('data-object-pk') || '0');
-            const title = row.querySelector('td.title a')?.textContent?.trim() || `Page ${pageId}`;
-            const slug = row.querySelector('td.status .status-tag')?.getAttribute('title') || `page-${pageId}`;
-
-            if (pageId > 1) { // Exclude root page
-              uiPages.push({
-                id: pageId,
-                title: title,
-                slug: slug
-              });
-            }
-          });
-
-          allPages = uiPages;
-          cy.log(`Found ${allPages.length} pages via UI scraping`);
-        });
-      }
-
-      // This check now happens after potential UI scraping
       cy.then(() => {
         expect(allPages.length).to.be.greaterThan(0, 'Should find pages to test');
       });
 
       // Test each page sequentially using cy.wrap and .each()
-      cy.wrap(allPages).each((page: any) => {
+      cy.wrap(allPages).each((page: AdminPage) => {
       const pageId = page.id.toString();
 
-      // Extract slug and title from the page data we already have
-      const slug = page.meta?.slug || page.slug || page.url_path?.split('/').filter(Boolean).pop() || `page-${pageId}`;
-      const title = page.title || page.meta?.seo_title || `Page ${pageId}`;
+      const title = page.title;
 
       // Visit the edit page and capture the response
       cy.request({
@@ -167,15 +109,14 @@ describe('Admin Page Edit Validation', () => {
                 // Print result to STDOUT immediately with color formatting
                 const statusText = status === 'success' ? 'Editable' : `Not Editable (${error}).`;
                 const coloredOutput = status === 'success'
-                  ? `Page ID: ${pageId}, Slug: ${slug}. ${statusText}.`
-                  : `\x1b[31mPage ID: ${pageId}, Slug: ${slug}. ${statusText}\x1b[0m`;
+                  ? `Page ID: ${pageId}, Title: ${title}. ${statusText}.`
+                  : `\x1b[31mPage ID: ${pageId}, Title: ${title}. ${statusText}\x1b[0m`;
                 cy.task('log', coloredOutput);
 
                 // Record result
                 testResults.push({
                   pageId,
                   title,
-                  slug,
                   status,
                   error
                 });
@@ -187,13 +128,12 @@ describe('Admin Page Edit Validation', () => {
         // If HTTP request failed, record the result immediately
         if (response.status >= 400) {
           const statusText = `Not Editable (${error})`;
-          const coloredOutput = `\x1b[31mPage ID: ${pageId}, Slug: ${slug}. ${statusText}\x1b[0m`;
+          const coloredOutput = `\x1b[31mPage ID: ${pageId}, Title: ${title}. ${statusText}\x1b[0m`;
           cy.task('log', coloredOutput);
 
           testResults.push({
             pageId,
             title,
-            slug,
             status,
             error
           });
@@ -203,7 +143,7 @@ describe('Admin Page Edit Validation', () => {
         // After all pages are tested, check if any failed and fail the test
         const failedPages = testResults.filter(r => r.status === 'failed');
         if (failedPages.length > 0) {
-          const failedList = failedPages.map(p => `${p.pageId} (${p.slug}): ${p.error}`).join(', ');
+          const failedList = failedPages.map(p => `${p.pageId} (${p.title}): ${p.error}`).join(', ');
           throw new Error(`${failedPages.length} pages are not editable: ${failedList}`);
         }
       });
@@ -244,7 +184,7 @@ describe('Admin Page Edit Validation', () => {
       Object.entries(errorGroups).forEach(([errorType, results]) => {
         console.log(`\n${errorType} (${results.length} pages):`);
         results.slice(0, 10).forEach(result => {
-          console.log(`  - ${result.title} (ID: ${result.pageId}, Slug: ${result.slug || 'unknown'})`);
+          console.log(`  - ${result.title} (ID: ${result.pageId})`);
         });
         if (results.length > 10) {
           console.log(`  ... and ${results.length - 10} more`);
