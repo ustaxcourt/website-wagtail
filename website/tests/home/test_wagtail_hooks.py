@@ -21,6 +21,23 @@ def _make_get_request(path="/"):
     return request
 
 
+def test_page_listing_viewset_includes_slug_column():
+    """Verify the assertion that the columns below are present and in the correct order."""
+    from home.wagtail_hooks import register_slugged_page_viewset
+
+    viewset = register_slugged_page_viewset()
+
+    assert [column.name for column in viewset.columns] == [
+        "bulk_actions",
+        "title",
+        "slug",
+        "parent",
+        "latest_revision_created_at",
+        "type",
+        "status",
+    ]
+
+
 # ---------------------------------------------------------------------------
 # prevent_navigation_menu_deletion
 # ---------------------------------------------------------------------------
@@ -144,6 +161,22 @@ class TestPurgeCacheForSnippetRelatedPages:
             with patch("home.wagtail_hooks.purge_pages_from_cache") as mock_purge:
                 purge_cache_for_snippet_related_pages(request, instance)
                 mock_purge.assert_called_once()
+
+    def test_fragment_redirect_edit_does_not_purge(self):
+        """Fragment redirects skip the purge (which would otherwise fall back to a
+        full-site '/*' purge); their cached interstitial expires within 5 minutes."""
+        from home.wagtail_hooks import purge_cache_for_snippet_related_pages
+
+        request = MagicMock()
+
+        class FragmentRedirect:
+            pass
+
+        with patch("home.wagtail_hooks.purge_cloudflare_root") as mock_purge_root:
+            with patch("home.wagtail_hooks.purge_pages_from_cache") as mock_purge:
+                purge_cache_for_snippet_related_pages(request, FragmentRedirect())
+        mock_purge_root.assert_not_called()
+        mock_purge.assert_not_called()
 
     def test_large_affected_page_set_uses_wildcard_purge(self):
         """Regardless of snippet type, once the affected page count exceeds the
