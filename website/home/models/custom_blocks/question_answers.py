@@ -46,8 +46,16 @@ class QuestionAnswersValue(blocks.StructValue):
 
     @property
     def filter_tags(self):
-        """Distinct (slug, name) pairs in the order they first appear on the questions."""
+        """
+        Distinct (slug, name) pairs for the filter buttons.
+
+        Tags listed in ``filter_order`` come first, in that order. Any other tag
+        follows in the order it first appears on the questions.
+        """
         seen = {}
+        for slug in self.get("filter_order") or []:
+            if slug in self._tag_names and slug not in seen:
+                seen[slug] = self._tag_names[slug]
         for qa in self["questions"]:
             slug = qa.get("filtertag")
             if slug in self._tag_names and slug not in seen:
@@ -66,6 +74,13 @@ class QuestionAnswersBlock(blocks.StructBlock):
         default=False,
         label="Display Filter Section",
         help_text="Show FilterTag buttons above the questions and display each question as an accordion.",
+    )
+    filter_order = blocks.ListBlock(
+        blocks.ChoiceBlock(choices=get_faq_filter_tag_choices),
+        required=False,
+        default=[],
+        label="Filter button order",
+        help_text="Optional. List FilterTags in the order their buttons should appear. Tags left out follow in the order they first appear on the questions.",
     )
     questions = blocks.ListBlock(
         QuestionAnswerBlock(),

@@ -210,7 +210,11 @@ class DawsonFaqsPageInitializer(PageInitializer):
         return [
             {
                 "type": "questionanswers",
-                "value": {"display_filter_section": True, "questions": questions},
+                "value": {
+                    "display_filter_section": True,
+                    "filter_order": [slug for slug, _ in content.FILTER_TAGS],
+                    "questions": questions,
+                },
             }
         ]
 

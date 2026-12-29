@@ -82,7 +82,10 @@ def test_page_has_23_questions_under_8_filters_in_mockup_order(home):
         question[1] for question in content.QUESTIONS
     ]
     assert len(questions) == 23
-    assert len(value.filter_tags) == 8
+    # The buttons follow the mockup, not the order tags first appear on questions.
+    assert [slug for slug, _ in value.filter_tags] == [
+        slug for slug, _ in content.FILTER_TAGS
+    ]
     assert questions[0]["anchortag"] == "what-is-dawson"
     # The cost question was added after the mockup, so it comes last.
     assert questions[-1]["anchortag"] == "cost"

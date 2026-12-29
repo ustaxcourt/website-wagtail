@@ -60,6 +60,18 @@ class TestQuestionAnswersValue:
         )
         assert value.filter_tags == [(appeals.slug, "Appeals"), (filing.slug, "Filing")]
 
+    def test_filter_order_puts_listed_tags_first(self):
+        filing = make_tag("Filing")
+        appeals = make_tag("Appeals")
+        value = QuestionAnswersBlock().to_python(
+            {
+                "display_filter_section": True,
+                "filter_order": [filing.slug, "deleted-tag"],
+                "questions": [qa("Q1", appeals.slug), qa("Q2", filing.slug)],
+            }
+        )
+        assert value.filter_tags == [(filing.slug, "Filing"), (appeals.slug, "Appeals")]
+
     def test_filter_tags_skip_unknown_slugs(self):
         filing = make_tag("Filing")
         value = make_value([qa("Q1", "deleted-tag"), qa("Q2", filing.slug)])
