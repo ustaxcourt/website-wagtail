@@ -150,3 +150,8 @@ class TestEfilingAndCaseManagementPages(BasePageInitializerTestCase):
                 self.assertTrue(Page.objects.filter(slug=slug).exists())
                 initializer().create()
                 mock_logger.assert_called_once
+
+    def test_dawson_faqs_basics_shows_floating_definitions_button(self):
+        DawsonFaqsBasicsPageInitializer().create()
+        page = Page.objects.get(slug="dawson-faqs-basics").specific
+        self.assertTrue(page.show_floating_definitions_button)
