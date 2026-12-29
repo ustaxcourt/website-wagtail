@@ -9,17 +9,20 @@ import logging
 from django.db import transaction
 from wagtail.models import Page
 
-from home.management.commands.pages.rules_and_guidance.dawson_faq_fragment_redirects import (
-    DAWSON_FAQ_REDIRECTS,
-    PREVIOUS_NOTE,
-    DawsonFaqFragmentRedirectsSeeder,
-)
-from home.models import FragmentRedirect, NavigationMenu, SideCard
+from wagtail.contrib.redirects.models import Redirect
+
+from home.models import NavigationMenu, SideCard
 from home.models.utils.execute_script import ExecuteScript
 
 logger = logging.getLogger(__name__)
 
-OLD_SLUGS = [old_path.strip("/") for old_path, _, _ in DAWSON_FAQ_REDIRECTS]
+OLD_SLUGS = [
+    "dawson-faqs-basics",
+    "dawson-faqs-account-management",
+    "dawson-faqs-case-management",
+    "dawson-faqs-training-and-support",
+    "dawson-faqs-searches-public-access",
+]
 
 
 def _replace_pages(data, old_ids, new_id):
@@ -49,23 +52,23 @@ class DawsonFaqsConsolidation:
             logger.warning("No published 'dawson-faqs' page; keeping the old pages.")
             return None
 
-        # Redirects seeded before this page existed point somewhere else.
-        FragmentRedirect.objects.filter(note=PREVIOUS_NOTE).delete()
-        if DawsonFaqFragmentRedirectsSeeder().seed() is None:
-            raise RuntimeError("Could not seed the DAWSON FAQ fragment redirects.")
-
         old_pages = list(Page.objects.filter(slug__in=OLD_SLUGS))
         old_ids = {page.pk for page in old_pages}
         self._update_navigation(old_ids, new_page.pk)
         self._update_side_cards(old_ids)
 
-        redirected = set(FragmentRedirect.objects.values_list("old_path", flat=True))
         unpublished = 0
         for page in old_pages:
-            if page.live and f"/{page.slug}" in redirected:
+            if page.live:
                 page.unpublish()
                 unpublished += 1
-        return f"Unpublished {unpublished} old DAWSON FAQ pages."
+        for slug in OLD_SLUGS:
+            Redirect.objects.get_or_create(
+                old_path=f"/{slug}",
+                site=None,
+                defaults={"redirect_page": new_page, "is_permanent": True},
+            )
+        return f"Unpublished {unpublished} old DAWSON FAQ pages and redirected them."
 
     def _update_navigation(self, old_ids, new_id):
         for menu in NavigationMenu.objects.all():

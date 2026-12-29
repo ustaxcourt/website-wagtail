@@ -54,34 +54,6 @@
     outline-offset: 0;
 }
 
-.faq__expand-all {
-    display: block;
-    margin: 0 0 1rem auto;
-    min-height: 40px;
-    padding: 0.5rem 1rem;
-    border: 2px solid var(--color-navy);
-    border-radius: 4px;
-    background: var(--bg-white);
-    color: var(--color-navy);
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.faq__expand-all[hidden] {
-    display: none;
-}
-
-.faq__expand-all:hover {
-    text-decoration: underline;
-}
-
-.faq__expand-all:focus-visible {
-    outline: 0.25rem solid var(--faq-focus);
-    outline-offset: 0.125rem;
-}
-
 /* ---- Accordion list ---- */
 
 .faq__list {

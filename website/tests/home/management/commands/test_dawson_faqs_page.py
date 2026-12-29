@@ -1,5 +1,6 @@
 import pytest
 from taggit.models import Tag
+from wagtail.contrib.redirects.models import Redirect
 from wagtail.models import Collection, Locale, Page, Site
 
 from home.data.role_tag_names import ROLE_TAGS_NAMES
@@ -14,14 +15,9 @@ from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_con
 from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_page import (
     DawsonFaqsPageInitializer,
 )
-from home.management.commands.pages.rules_and_guidance.dawson_faq_fragment_redirects import (
-    DAWSON_FAQ_REDIRECTS,
-    PREVIOUS_NOTE,
-)
 from home.management.commands.update_pages import pages_to_update
 from home.models import (
     EnhancedStandardPage,
-    FragmentRedirect,
     NavigationMenu,
     PetitionerExperiencePage,
 )
@@ -76,48 +72,45 @@ def old_site(home):
     return home
 
 
-def test_page_has_every_question_under_the_mockup_filters(home):
+def test_page_has_23_questions_under_8_filters_in_mockup_order(home):
     DawsonFaqsPageInitializer().run()
 
     page = PetitionerExperiencePage.objects.get(slug="dawson-faqs")
     value = page.body[0].value
-    assert [qa["anchortag"] for qa in value["questions"]] == [
+    questions = value["questions"]
+    assert [qa["anchortag"] for qa in questions] == [
         question[1] for question in content.QUESTIONS
     ]
-    assert value.filter_tags == content.FILTER_TAGS
-    assert page.side_cards.count() == 7
+    assert len(questions) == 23
+    assert len(value.filter_tags) == 8
+    assert questions[0]["anchortag"] == "what-is-dawson"
+    # The cost question was added after the mockup, so it comes last.
+    assert questions[-1]["anchortag"] == "cost"
+    contact = {
+        qa["filtertag"] for qa in questions if "contact information" in qa["question"]
+    }
+    assert contact == {"account-management", "admissions-practitioner-accounts"}
+    assert page.side_cards.count() == 2
 
 
-def test_page_renders_cards_and_expand_all(home, client, settings):
+def test_page_renders_resource_cards_without_expand_all(home, client, settings):
     settings.GITHUB_SHA = "0000000"
     DawsonFaqsPageInitializer().run()
 
     html = client.get("/dawson-faqs/").content.decode()
 
-    assert "data-faq-expand-all" in html
-    assert html.count("side-card__card-link") == 5
-
-
-def test_every_redirect_anchor_is_a_question():
-    anchors = {question[1] for question in content.QUESTIONS}
-    used = {
-        anchor
-        for _, _, rules in DAWSON_FAQ_REDIRECTS
-        for _, _, anchor in rules
-        if anchor
-    }
-    assert used <= anchors
+    assert "data-faq-expand-all" not in html
+    assert html.count('class="quick-access-tile-link ') == 5
 
 
 def test_retires_the_old_pages(old_site):
-    FragmentRedirect.objects.create(old_path="/dawson-faqs-basics", note=PREVIOUS_NOTE)
     DawsonFaqsPageInitializer().run()
 
     DawsonFaqsConsolidation().run()
 
     assert not Page.objects.filter(slug__in=OLD_SLUGS, live=True).exists()
-    assert FragmentRedirect.objects.count() == len(OLD_SLUGS)
-    assert not FragmentRedirect.objects.filter(note=PREVIOUS_NOTE).exists()
+    redirects = Redirect.objects.filter(redirect_page__slug="dawson-faqs")
+    assert {r.old_path for r in redirects} == {f"/{slug}" for slug in OLD_SLUGS}
     link = NavigationMenu.objects.get().menu_items[0].value["sub_links"][0]
     assert link["page"].slug == "dawson-faqs"
 

@@ -6,7 +6,6 @@
  * - Clicking a question's link toggles it. The link's click area covers the whole
  *   header (faq.css), so the handler stays on the link and the tag isn't announced
  *   as "clickable". Modified clicks (Cmd/Ctrl/Shift/Alt) are left to the browser.
- * - Expand All / Collapse All opens or closes every question the filter shows.
  * - Visiting with a #anchortag that matches a question expands it and scrolls to it.
  * - An expanded question's Print button prints only that question and its answer.
  */
@@ -27,20 +26,6 @@
         return item.querySelector('[data-faq-link]').getAttribute('aria-expanded') === 'true';
     }
 
-    function shownItems(faq) {
-        return Array.from(faq.querySelectorAll('[data-faq-item]')).filter(function (item) {
-            return !item.hidden;
-        });
-    }
-
-    // The button offers "Collapse All" once every shown question is open.
-    function updateExpandAll(faq) {
-        const button = faq.querySelector('[data-faq-expand-all]');
-        if (button) {
-            button.textContent = shownItems(faq).every(isExpanded) ? 'Collapse All' : 'Expand All';
-        }
-    }
-
     function applyFilter(faq, slug) {
         const items = faq.querySelectorAll('[data-faq-item]');
         let shown = 0;
@@ -52,7 +37,6 @@
         if (status) {
             status.textContent = 'Showing ' + shown + ' of ' + items.length + ' questions';
         }
-        updateExpandAll(faq);
     }
 
     function selectFilter(faq, button) {
@@ -101,19 +85,6 @@
     }
 
     function initFaq(faq) {
-        const expandAll = faq.querySelector('[data-faq-expand-all]');
-        if (expandAll) {
-            expandAll.hidden = false;
-            expandAll.addEventListener('click', function () {
-                const items = shownItems(faq);
-                const expanding = !items.every(isExpanded);
-                items.forEach(function (item) {
-                    setExpanded(item, expanding);
-                });
-                updateExpandAll(faq);
-            });
-        }
-
         faq.querySelectorAll('[data-faq-filter]').forEach(function (button) {
             button.addEventListener('click', function () {
                 selectFilter(faq, button);
@@ -137,7 +108,6 @@
                 const expanding = !isExpanded(item);
                 if (expanding) history.replaceState(null, '', '#' + item.id);
                 setExpanded(item, expanding);
-                updateExpandAll(faq);
             });
         });
     }
@@ -153,7 +123,6 @@
         if (!item || !item.matches('[data-faq-item]')) return;
         if (item.hidden) selectAll(item.closest('[data-faq]'));
         setExpanded(item, true);
-        updateExpandAll(item.closest('[data-faq]'));
         item.scrollIntoView();
     }
 

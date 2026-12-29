@@ -85,50 +85,57 @@ def test_fallbacks_follow_the_ticket(site):
         r.old_path: r.fallback_page.url_path.rstrip("/").split("/")[-1]
         for r in FragmentRedirect.objects.all()
     }
-    assert fallbacks == {old_path: "dawson-faqs" for old_path in OLD_PATHS}
+    assert fallbacks == {
+        "/dawson-faqs-basics": "dawson",
+        "/dawson-faqs-account-management": "dawson",
+        "/dawson-faqs-case-management": "dawson",
+        "/dawson-faqs-training-and-support": "dawson-user-guides",
+        "/dawson-faqs-searches-public-access": "dawson-user-guides",
+    }
 
 
-def test_questions_with_no_match_get_no_rule(site):
+def test_questions_marked_no_redirect_get_no_rule(site):
     DawsonFaqFragmentRedirectsSeeder().run()
 
     assert "FAQS4" not in rule_targets("/dawson-faqs-account-management")
     assert "FAQS3" not in rule_targets("/dawson-faqs-case-management")
+    assert "START4" not in rule_targets("/dawson-faqs-searches-public-access")
 
 
 def test_external_targets_and_anchors(site):
     DawsonFaqFragmentRedirectsSeeder().run()
 
-    assert rule_targets("/dawson-faqs-searches-public-access")["START2"] == (
-        "https://dawson.ustaxcourt.gov/todays-opinions"
+    assert (
+        rule_targets("/dawson-faqs-basics")["FAQS5"] == "https://status.ustaxcourt.gov"
     )
     rule = redirect("/dawson-faqs-training-and-support").rules.get(fragment="FAQS2")
-    assert rule.target_anchor == "get-help"
-    assert rule.target_page.slug == "dawson-faqs"
+    assert rule.target_anchor == "FAQ14"
+    assert rule.target_page.slug == "petitioners-help"
 
 
 def test_a_missing_target_page_is_logged_and_left_out(home, caplog):
-    add_pages(home, INTERNAL_TARGETS - {"/release-notes"})
+    add_pages(home, INTERNAL_TARGETS - {"/court-fees"})
 
     with caplog.at_level(logging.WARNING):
         DawsonFaqFragmentRedirectsSeeder().run()
 
-    assert "FAQS2" not in rule_targets("/dawson-faqs-basics")
-    assert "FAQS3" in rule_targets("/dawson-faqs-basics")
-    assert "/dawson-faqs-basics#FAQS2" in caplog.text
+    assert "FAQS3" not in rule_targets("/dawson-faqs-basics")
+    assert "FAQS2" in rule_targets("/dawson-faqs-basics")
+    assert "/dawson-faqs-basics#FAQS3" in caplog.text
     script = ExecuteScript.objects.get(command_name=COMMAND_NAME)
     assert script.execution_status == "SUCCESS"
-    assert "/release-notes" in script.execution_log
+    assert "/court-fees" in script.execution_log
 
 
 def test_missing_fallback_pages_skip_without_recording(home, caplog):
-    add_pages(home, INTERNAL_TARGETS - {"/dawson-faqs"})
+    add_pages(home, INTERNAL_TARGETS - {"/dawson-user-guides"})
 
     with caplog.at_level(logging.WARNING):
         assert DawsonFaqFragmentRedirectsSeeder().run() == 0
 
     assert not FragmentRedirect.objects.exists()
     assert not ExecuteScript.objects.filter(command_name=COMMAND_NAME).exists()
-    assert "dawson-faqs" in caplog.text
+    assert "dawson-user-guides" in caplog.text
 
 
 def test_does_not_change_an_existing_redirect(site):

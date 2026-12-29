@@ -3,22 +3,6 @@
 Renders one SideCard. Link appearance follows side_card.link_display_style,
 not each link's type, so mixed email/phone links render as matching rows.
 {% endcomment %}
-{% if side_card.link_display_style == "card" %}
-<div class="side-card side-card--{{ side_card.color }} side-card--link">
-    {% if side_card.icon %}
-        <span class="material-symbols-outlined side-card__icon" aria-hidden="true">{{ side_card.icon }}</span>
-    {% endif %}
-    <h3 class="side-card__title">
-        {% with link_item=side_card.links.0.value.url.0 %}
-            {% if link_item %}
-                <a class="side-card__card-link" href="{{ link_item|link_href }}">{{ side_card.header_title }}</a>
-            {% else %}
-                {{ side_card.header_title }}
-            {% endif %}
-        {% endwith %}
-    </h3>
-</div>
-{% else %}
 <div class="side-card side-card--{{ side_card.color }}">
     {% if side_card.icon %}
         <span class="material-symbols-outlined side-card__icon" aria-hidden="true">{{ side_card.icon }}</span>
@@ -57,4 +41,3 @@ not each link's type, so mixed email/phone links render as matching rows.
         </div>
     {% endif %}
 </div>
-{% endif %}

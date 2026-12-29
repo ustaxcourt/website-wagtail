@@ -19,7 +19,6 @@ from home.models import (
     FAQFilterTag,
     IconCategories,
     PetitionerExperiencePage,
-    SideCard,
 )
 from home.models.utils.execute_script import ExecuteScript
 
@@ -39,24 +38,26 @@ PUBLIC_GUIDE = "DAWSON_Public_Training_Guide.pdf"
 PETITIONER_VIDEO = "petitioners-how-to-efile-a-petition-in-dawson.mp4"
 PARTIES_VIDEO = "efiling_in_consolidated_cases.mp4"
 
-# (title, icon, file), listed under Clerk's Office and Need Legal Help?.
+PDF_ICON = "PDF_icon.svg"
+VIDEO_ICON = "videocam-icon.svg"
+
+# (title, icon file, file) for the Resources cards beside the questions. These
+# are the same cards the DAWSON User Guides page uses.
 DOCUMENT_CARDS = [
     (
         "DAWSON Practitioner Electronic Filing Instructions",
-        IconCategories.PDF,
+        PDF_ICON,
         PRACTITIONER_GUIDE,
     ),
     (
         "DAWSON Self-Represented (Pro se) Electronic Filing Instructions",
-        IconCategories.PDF,
+        PDF_ICON,
         PETITIONER_GUIDE,
     ),
-    ("DAWSON Public Training Guide", IconCategories.PDF, PUBLIC_GUIDE),
-    ("DAWSON Training Video: Petitioners", IconCategories.VIDEO, PETITIONER_VIDEO),
-    ("DAWSON Training Video: Parties", IconCategories.VIDEO, PARTIES_VIDEO),
+    ("DAWSON Public Training Guide", PDF_ICON, PUBLIC_GUIDE),
+    ("DAWSON Training Video: Petitioners", VIDEO_ICON, PETITIONER_VIDEO),
+    ("DAWSON Training Video: Parties", VIDEO_ICON, PARTIES_VIDEO),
 ]
-# Clerk's Office and Need Legal Help? use sort orders 1 and 2.
-FIRST_DOCUMENT_CARD_SORT_ORDER = 3
 
 
 class DawsonFaqsPageInitializer(PageInitializer):
@@ -65,6 +66,11 @@ class DawsonFaqsPageInitializer(PageInitializer):
     def __init__(self):
         super().__init__()
         self.documents = {}
+        self.icons = {}
+
+    @staticmethod
+    def _document_filenames():
+        return [filename for _, _, filename in DOCUMENT_CARDS]
 
     def create(self):
         if Page.objects.filter(slug=SLUG).exists():
@@ -77,7 +83,13 @@ class DawsonFaqsPageInitializer(PageInitializer):
             filename: self.load_document_from_documents_dir(
                 subdirectory=None, filename=filename, title=filename
             )
-            for _, _, filename in DOCUMENT_CARDS
+            for filename in self._document_filenames()
+        }
+        self.icons = {
+            filename: self.load_document_from_documents_dir(
+                subdirectory=None, filename=filename, title=filename
+            )
+            for filename in (PDF_ICON, VIDEO_ICON)
         }
 
         home_page = Page.objects.get(slug="home")
@@ -89,11 +101,11 @@ class DawsonFaqsPageInitializer(PageInitializer):
                 search_description=TITLE,
                 introductory_text=INTRODUCTION,
                 body=self.build_body(),
+                resource_cards=self.build_resource_cards(),
             )
         )
         add_clerks_office_side_card(self, page)
         add_need_legal_help_side_card(self, page)
-        self._add_document_cards(page)
 
         # SideCards are stored in revision content, so publish after adding them.
         page.save_revision().publish()
@@ -152,8 +164,21 @@ class DawsonFaqsPageInitializer(PageInitializer):
                 "Adobe Acrobat", external, "https://www.adobe.com/acrobat.html"
             ),
             content.DOCUSIGN: link("DocuSign", external, "https://www.docusign.com"),
-            content.RULE_23: link("Rule 23(a)(3)", pdf, "/rules"),
-            content.MOTION_TO_SEAL: link("Motion to Seal", pdf, "/case-related-forms"),
+            content.RULE_23: link(
+                "Rule 23(a)(3)",
+                pdf,
+                "https://ustaxcourt.gov/files/documents/rule-23.pdf",
+            ),
+            content.RULE_33B: link(
+                "Tax Court Rule 33(b)",
+                pdf,
+                "https://ustaxcourt.gov/files/documents/rule-33.pdf",
+            ),
+            content.MOTIONS_GUIDANCE: link(
+                "Motions guidance",
+                external,
+                "https://www.irs.gov/irm/part35/irm_35-003-001",
+            ),
             content.UPLOAD_GUIDE: link(
                 "DAWSON Troubleshooting File Uploads User Guide",
                 pdf,
@@ -189,37 +214,38 @@ class DawsonFaqsPageInitializer(PageInitializer):
             }
         ]
 
-    def _add_document_cards(self, page):
-        for offset, (title, icon, filename) in enumerate(DOCUMENT_CARDS):
-            SideCard.objects.create(
-                page=page,
-                sort_order=FIRST_DOCUMENT_CARD_SORT_ORDER + offset,
-                header_title=title,
-                icon=icon,
-                color="white",
-                link_display_style="card",
-                links=[
-                    {
-                        "type": "side_card_link",
-                        "value": {
-                            "text": title[:64],
-                            "url": [
-                                {
-                                    "type": "internal_pdf"
-                                    if filename.endswith(".pdf")
-                                    else "external_url",
-                                    "value": self.documents[filename].pk
-                                    if filename.endswith(".pdf")
-                                    else self._absolute_url(self.documents[filename]),
-                                    "id": str(uuid.uuid4()),
-                                }
-                            ],
-                            "style": "primary",
-                        },
-                        "id": str(uuid.uuid4()),
-                    }
-                ],
-            )
+    def build_resource_cards(self):
+        tiles = [
+            {
+                "type": "item",
+                "value": {
+                    "title": title,
+                    "description": "",
+                    "icon": {"svg_file": self.icons[icon].pk},
+                    "content_alignment": "left",
+                    "link": [
+                        {
+                            "type": "external_url",
+                            "value": self._absolute_url(self.documents[filename]),
+                            "id": str(uuid.uuid4()),
+                        }
+                    ],
+                },
+                "id": str(uuid.uuid4()),
+            }
+            for title, icon, filename in DOCUMENT_CARDS
+        ]
+        return [
+            {
+                "type": "quick_access_tiles",
+                "value": {
+                    "tiles_hover_enabled": True,
+                    "icon_position": "desktop_top_mobile_left",
+                    "tiles": tiles,
+                },
+                "id": str(uuid.uuid4()),
+            }
+        ]
 
     def _absolute_url(self, document):
         base_url = getattr(settings, "BASE_URL", "")

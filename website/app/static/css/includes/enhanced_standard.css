@@ -913,37 +913,6 @@ description text */
     color: #1B1B1B;
 }
 
-/* The whole card is one link: the title link's click area stretches over it. */
-.side-card.side-card--link {
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-}
-
-.side-card--link .side-card__icon,
-.side-card--link .side-card__title {
-    margin: 0;
-}
-
-.side-card__card-link,
-.side-card__card-link:visited {
-    color: var(--color-navy);
-    text-decoration: none;
-}
-
-.side-card__card-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-}
-
-.side-card--link:hover .side-card__card-link,
-.side-card__card-link:focus-visible {
-    text-decoration: underline;
-}
-
 .side-card__icon {
     font-size: 28px;
 }
