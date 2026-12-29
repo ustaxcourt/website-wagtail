@@ -173,11 +173,14 @@ class PageInitializer(ABC):
             title = os.path.splitext(filename)[0].replace("_", " ")
 
         Image = get_image_model()
-        if Image.objects.filter(title=title).exists():
+        # Titles aren't unique, so more than one image can share this title;
+        # reuse the oldest one instead of raising MultipleObjectsReturned.
+        existing_image = Image.objects.filter(title=title).order_by("pk").first()
+        if existing_image:
             logger.warning(
                 f"Image file already exists: {filename}. Choose a different file or title."
             )
-            return Image.objects.get(title=title)
+            return existing_image
 
         with open(file_path, "rb") as image_file:
             image = Image(
