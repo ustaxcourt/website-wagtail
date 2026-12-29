@@ -4,6 +4,11 @@ import pytest
 from django.test import RequestFactory, override_settings
 from django.urls import Resolver404
 
+# runpy re-executes app.urls, which is already imported; that is intended here.
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:'app.urls' found in sys.modules:RuntimeWarning"
+)
+
 
 def load_patterns(*, debug, environment):
     with override_settings(DEBUG=debug, ENVIRONMENT=environment):

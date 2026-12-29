@@ -167,9 +167,12 @@ def test_run_scan_does_not_spawn_when_scan_already_running(site):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("new_scan", [True, False])
-def test_run_scan_waits_for_new_scan_or_times_out(site, new_scan):
-    Scan.objects.create(site=site, status=Scan.Status.COMPLETED)
+@pytest.mark.parametrize(
+    "has_previous_scan,new_scan", [(True, True), (True, False), (False, False)]
+)
+def test_run_scan_waits_for_new_scan_or_times_out(site, has_previous_scan, new_scan):
+    if has_previous_scan:
+        Scan.objects.create(site=site, status=Scan.Status.COMPLETED)
 
     def sleep_and_start_scan(seconds):
         assert seconds == 1.0
