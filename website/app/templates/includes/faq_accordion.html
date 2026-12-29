@@ -28,6 +28,8 @@ more than one of these can share a page.
                 <p class="usa-sr-only" aria-live="polite" data-faq-status></p>
             {% endif %}
         {% endwith %}
+        {# Shown by faq.js; without JavaScript there is nothing to toggle. #}
+        <button type="button" class="faq__expand-all" data-faq-expand-all hidden>Expand All</button>
         <ul class="faq__list">
             {% for item, tag_name in qa.entries %}
                 <li class="faq__item"

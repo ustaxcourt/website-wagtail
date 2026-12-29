@@ -54,6 +54,7 @@ class SideCard(Orderable, ClusterableModel):
             ("contact", "Contact rows (icon + text in a white pill)"),
             ("button", "Full-width button(s)"),
             ("plain_links", "Plain underlined text links"),
+            ("card", "Whole card is one link (icon + header title)"),
         ],
         default="button",
         help_text="How the links below should be displayed on this card.",

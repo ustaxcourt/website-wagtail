@@ -24,6 +24,12 @@ from home.management.commands.pages.efiling_and_case_maintenance.dawson_user_gui
     DawsonUserGuidesPageInitializer,
 )
 
+from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_page import (
+    DawsonFaqsPageInitializer,
+)
+from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_consolidation import (
+    DawsonFaqsConsolidation,
+)
 from home.management.commands.pages.rules_and_guidance import (
     PetitionersGuidancePageInitializer,
     PetitionersFormsPageInitializer,
@@ -78,7 +84,9 @@ pages_to_update = (
         DawsonHowToUpdateContactInfo,
         DawsonHowToViewDashboard,
         DawsonUserGuidesPageInitializer,
+        DawsonFaqsPageInitializer,
         SideCardSortOrderUpdater,
+        DawsonFaqsConsolidation,
         DawsonFaqFragmentRedirectsSeeder,
     ]
     + [PetitionersRedirectInitializer]

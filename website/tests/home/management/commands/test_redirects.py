@@ -83,8 +83,8 @@ class TestRedirectBehavior(TestCase):
         )
 
     def test_dawson_faqs_redirect(self):
-        """Test that /dawson_faqs.html redirects to /dawson-faqs-basics."""
-        self._test_redirect("/dawson_faqs.html", "/dawson-faqs-basics")
+        """Test that /dawson_faqs.html redirects to /dawson-faqs."""
+        self._test_redirect("/dawson_faqs.html", "/dawson-faqs")
 
     def test_tou_redirect(self):
         """Test that /tou.html redirects to /dawson-tou."""
