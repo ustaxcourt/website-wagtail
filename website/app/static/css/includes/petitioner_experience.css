@@ -860,3 +860,8 @@ body:has(.petitioner-page-heading) .definitions-btn .button-contents {
         line-height: 25px;
     }
 }
+
+/* DAWSON FAQs: no rail title, so the cards start level with the page content. */
+.petitioner-resource-rail--untitled .petitioner-resource-items {
+    margin-top: 0;
+}

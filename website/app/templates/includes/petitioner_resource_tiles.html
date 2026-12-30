@@ -1,0 +1,5 @@
+{% for resource_block in page.resource_cards %}
+    {% for tile in resource_block.value.tiles %}
+        {% include "quick_access_tile_block.html" with value=tile icon_position=resource_block.value.icon_position tiles_hover_enabled=resource_block.value.tiles_hover_enabled %}
+    {% endfor %}
+{% endfor %}

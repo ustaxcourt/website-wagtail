@@ -56,6 +56,16 @@
                         {% endfor %}
                     </div>
                 </div>
+                {# The DAWSON FAQs rail has no title, and its side cards come before the resource tiles (Figma). #}
+                {% if page.slug == "dawson-faqs" %}
+                <section class="grid-col-12 desktop:grid-col-3 petitioner-resource-rail petitioner-resource-rail--untitled"
+                         aria-label="Resources">
+                    <div class="petitioner-resource-items" role="list" aria-label="Resources">
+                        {% include "includes/petitioner_resource_side_cards.html" %}
+                        {% include "includes/petitioner_resource_tiles.html" %}
+                    </div>
+                </section>
+                {% else %}
                 <section class="grid-col-12 desktop:grid-col-3 petitioner-resource-rail"
                          aria-labelledby="petitioner-resources-heading">
                     <h2 id="petitioner-resources-heading" class="petitioner-resource-rail-heading">Resources</h2>
@@ -63,18 +73,11 @@
                     <div class="petitioner-resource-items"
                          role="list"
                          aria-labelledby="petitioner-resources-heading">
-                        {% for resource_block in page.resource_cards %}
-                            {% for tile in resource_block.value.tiles %}
-                                {% include "quick_access_tile_block.html" with value=tile icon_position=resource_block.value.icon_position tiles_hover_enabled=resource_block.value.tiles_hover_enabled %}
-                            {% endfor %}
-                        {% endfor %}
-                        {% for side_card in page.side_cards.all %}
-                            <div role="listitem" class="petitioner-resource-side-card-item">
-                                {% include "includes/side_card.html" with side_card=side_card %}
-                            </div>
-                        {% endfor %}
+                        {% include "includes/petitioner_resource_tiles.html" %}
+                        {% include "includes/petitioner_resource_side_cards.html" %}
                     </div>
                 </section>
+                {% endif %}
             </div>
         {% else %}
         {% include "includes/petitioner_page_heading.html" %}

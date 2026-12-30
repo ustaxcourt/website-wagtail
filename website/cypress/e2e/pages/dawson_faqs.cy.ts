@@ -30,8 +30,14 @@ describe("DAWSON FAQs", () => {
         visibleQuestions().should("have.length", 23);
     });
 
-    it("shows the five resource cards beside the questions", () => {
+    it("shows the side cards first, then the five resource cards, with no rail title", () => {
+        cy.get(".petitioner-resource-rail .petitioner-resource-rail-heading").should("not.exist");
         cy.get(".petitioner-resource-rail .quick-access-tile-link").should("have.length", 5);
+        cy.get(".petitioner-resource-items > [role='listitem']").then(($items) => {
+            expect($items.eq(0).text()).to.contain("Clerk");
+            expect($items.eq(1).text()).to.contain("Legal Help");
+            expect($items.eq(2).find(".quick-access-tile-link").length).to.equal(1);
+        });
     });
 
     it("sends an old DAWSON FAQ address to the new page", () => {
