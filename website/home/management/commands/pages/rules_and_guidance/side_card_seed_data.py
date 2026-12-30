@@ -137,11 +137,11 @@ def add_helpful_links_side_card(initializer, page):
 
     The exact target pages weren't specified in the ticket/mockups beyond
     the link labels - guessing at the closest existing pages
-    (dawson-user-guides / dawson-faqs-training-and-support) for now; revisit
+    (dawson-user-guides) for now; revisit
     once real targets are confirmed.
     """
     user_guides_page = Page.objects.filter(slug="dawson-user-guides").first()
-    training_page = Page.objects.filter(slug="dawson-faqs-training-and-support").first()
+    training_page = user_guides_page
     rules_page = Page.objects.filter(slug="rules").first()
 
     links = []
@@ -188,8 +188,7 @@ def add_helpful_links_side_card(initializer, page):
 
     if not links:
         logger.warning(
-            "Neither 'dawson-user-guides' nor "
-            "'dawson-faqs-training-and-support' pages were found - skipping "
+            "No 'dawson-user-guides' or 'rules' page was found - skipping "
             "the 'Helpful Links' side card."
         )
         return

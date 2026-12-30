@@ -161,7 +161,7 @@ class NavigationInitializer(PageInitializer):
                     "sub_links": [
                         {
                             "title": "DAWSON FAQ's",
-                            "page": self.get_page("dawson-faqs-searches-public-access"),
+                            "page": self.get_page("dawson-faqs"),
                         },
                         {
                             "title": "DAWSON User Guides",

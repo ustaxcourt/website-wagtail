@@ -47,7 +47,7 @@ REDIRECTS = [
     },
     {
         "old_path": "/dawson_faqs.html",
-        "new_path": "/dawson-faqs-basics",
+        "new_path": "/dawson-faqs",
         "is_permanent": True,
     },
     {

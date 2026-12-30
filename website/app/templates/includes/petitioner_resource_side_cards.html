@@ -1,0 +1,5 @@
+{% for side_card in page.side_cards.all %}
+    <div role="listitem" class="petitioner-resource-side-card-item">
+        {% include "includes/side_card.html" with side_card=side_card %}
+    </div>
+{% endfor %}

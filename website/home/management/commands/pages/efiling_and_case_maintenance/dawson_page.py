@@ -200,8 +200,8 @@ class DawsonPageInitializer(PageInitializer):
             "reference_materials": [
                 {
                     "title": "FAQs",
-                    "slug": "dawson-faqs-basics",
-                    "path": "dawson-faqs-basics",
+                    "slug": "dawson-faqs",
+                    "path": "dawson-faqs",
                     "depth": 4,
                     "search_description": "FAQs",
                 },

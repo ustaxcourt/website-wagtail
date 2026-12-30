@@ -17,29 +17,17 @@ from home.management.commands.pages.efiling_and_case_maintenance.dawson_page imp
 from home.management.commands.pages.efiling_and_case_maintenance.dawson_account_practitioner import (
     DawsonAccountPractitionerPageInitializer,
 )
-from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_basics_page import (
-    DawsonFaqsBasicsPageInitializer,
-)
-from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_account_management_page import (
-    DawsonFaqsAccountManagementPageInitializer,
-)
 from home.management.commands.pages.efiling_and_case_maintenance.fill_in_form_instructions_page import (
     FillInFormsInstructionsPageInitializer,
-)
-from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_training_and_support import (
-    DawsonFaqsTrainingAndSupportPageInitializer,
 )
 from home.management.commands.pages.efiling_and_case_maintenance.definitions_page import (
     DefinitionsPageInitializer,
 )
-from home.management.commands.pages.efiling_and_case_maintenance.searches_and_public_access_page import (
-    SearchesAndPublicAccessPageInitializer,
-)
-from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_case_management_page import (
-    DawsonFaqsCaseManagementPageInitializer,
-)
 from home.management.commands.pages.efiling_and_case_maintenance.dawson_user_guides_page import (
     DawsonUserGuidesPageInitializer,
+)
+from home.management.commands.pages.efiling_and_case_maintenance.dawson_faqs_page import (
+    DawsonFaqsPageInitializer,
 )
 from home.management.commands.pages.efiling_and_case_maintenance.dashboard_page import (
     DashboardPageInitializer,
@@ -92,10 +80,7 @@ EFILING_AND_CASE_MAINTENANCE_PAGES = [
     (UpdateContactInformationPageInitializer, "update-contact-information"),
     (DawsonAccountPractitionerPageInitializer, "dawson-account-practitioner"),
     (DawsonUserGuidesPageInitializer, "dawson-user-guides"),
-    (DawsonFaqsBasicsPageInitializer, "dawson-faqs-basics"),
-    (DawsonFaqsAccountManagementPageInitializer, "dawson-faqs-account-management"),
-    (DawsonFaqsTrainingAndSupportPageInitializer, "dawson-faqs-training-and-support"),
-    (DawsonFaqsCaseManagementPageInitializer, "dawson-faqs-case-management"),
+    (DawsonFaqsPageInitializer, "dawson-faqs"),
     (NoticeRegardingPrivacyPageInitializer, "notice-regarding-privacy"),
     (DefinitionsPageInitializer, "definitions"),
     (DawsonFindAnOrderPageInitializer, "find-an-order"),
@@ -110,7 +95,6 @@ EFILING_AND_CASE_MAINTENANCE_PAGES = [
     # Other pages, order does not matter
     (PlacesOfTrialPageInitializer, "dpt-cities"),
     (FillInFormsInstructionsPageInitializer, "forms-instructions"),
-    (SearchesAndPublicAccessPageInitializer, "dawson-faqs-searches-public-access"),
     (LITCPageInitializer, "clinics-and-pro-bono-programs"),
 ]
 

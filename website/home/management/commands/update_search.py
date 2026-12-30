@@ -48,7 +48,7 @@ PROMOTIONS_DATA = [
     {
         "terms": ["What is DAWSON", "DAWSON", "Register for DAWSON"],
         "results": [
-            "dawson-faqs-basics",
+            "dawson-faqs",
             "dawson",
         ],
     },
@@ -62,14 +62,14 @@ PROMOTIONS_DATA = [
     {
         "terms": ["Electronic access", "eAccess"],
         "results": [
-            "dawson-faqs-account-management",
+            "dawson-faqs",
             "dawson",
         ],
     },
     {
         "terms": ["How to get a DAWSON account"],
         "results": [
-            "dawson-faqs-account-management",
+            "dawson-faqs",
             "dawson",
         ],
     },
